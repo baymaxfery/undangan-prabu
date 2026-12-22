@@ -147,3 +147,34 @@ body:has(.beranda dialog[open]) {overflow:hidden}
  .beranda .actions {gap:10px}
  .actions .pill {padding-inline:12px}
 }
+
+.home-tools {display:flex;align-items:center;gap:20px}
+.beranda .home-tools .pill {gap:0}
+.home-tools .pill em {font-style:normal;white-space:pre}
+.home-tools .pill span {margin-left:10px}
+.home-login {display:grid;align-items:center;min-height:44px;font-size:14px;font-weight:600}
+.home-login:hover {color:var(--ochre)}
+.home-account {position:relative}
+.profile-toggle {display:grid;place-items:center;width:40px;height:40px;border:2px solid #fffcf4;box-shadow:0 0 0 1px #b98a50;border-radius:50%;background:#eee2c8;color:var(--pine);font-size:13px;font-weight:700;overflow:hidden}
+.profile-toggle img {width:100%;height:100%;object-fit:cover}
+.profile-panel {position:absolute;right:-60px;top:calc(100% + 14px);background:#fffdf8;border:1px solid var(--hair);border-radius:20px;padding:10px;width:min(286px,92vw);max-height:calc(100dvh - 96px);overflow:auto;box-shadow:0 16px 42px #3a30132b;font-size:14px;overflow-wrap:anywhere}
+.profile-panel>div:first-child {padding:10px 12px 14px;border-bottom:1px solid var(--hair);margin-bottom:5px}
+.profile-panel strong {font:700 24px/1.2 var(--elegant)}
+.profile-panel p {color:#56635b;font-size:13px}
+.profile-panel :is(a,button) {display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;min-height:44px;padding:9px 12px;border-radius:11px;font-weight:500}
+.profile-panel :is(a,button):hover,.profile-links {background:#f5efdf}
+.profile-links {padding:10px;border-radius:12px}
+.profile-links p {padding-left:12px}
+.profile-panel .profile-out {color:#983f28}
+@media(max-width:1100px){.beranda header nav{gap:19px}.home-tools{gap:14px}}
+@media(max-width:960px){.home-tools{margin-left:auto}.beranda header .toggle{min-width:34px;margin-left:6px}}
+@media(max-width:740px){
+ .profile-panel{position:absolute;top:100%;right:4vw}
+ .home-account{position:static}
+ .home-tools{gap:10px}
+ .home-login{font-size:13px}
+ .beranda header .wrap{width:94%}
+ .beranda header .pill{min-height:40px;padding-inline:10px}
+}
+@media(max-width:405px){.home-tools .pill em{display:none}.beranda header .pill{padding-inline:14px}}
+@media(max-width:350px){.beranda header .signature span{display:none}}

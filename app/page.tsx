@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import InvitationTemplate, { THEMES, type InvitationConfig } from '@/components/InvitationTemplate';
 import { RoyalAtmosphere } from '@/components/RoyalScene';
 import { nextDemoDate, sample, DEFAULT_GALLERY, DEFAULT_PHOTO } from '@/lib/sample';
+import HomeAccount from '@/components/HomeAccount';
 import './home.css';
 
 type Theme = InvitationConfig['theme'];
@@ -55,9 +56,12 @@ export default function LandingPage(){
       <Brand/>
       <nav data-open={menu} id="menu-prabu" onClick={()=>setMenu(false)}>
         <a href="#tema">Koleksi Tema</a><a href="#fitur">Cara Kerja</a>
-        <a href="#harga">Harga</a><Link href="/dashboard">Dashboard</Link>
+        <a href="#harga">Harga</a><a href="#faq">FAQ</a>
       </nav>
-      <Link className="pill" href="/editor">Buat Undangan <span><Arrow/></span></Link>
+      <div className="home-tools">
+        <HomeAccount closeNav={()=>setMenu(false)}/>
+        <Link className="pill" aria-label="Buat Undangan" href="/editor">Buat<em> Undangan</em><span><Arrow/></span></Link>
+      </div>
       <button className="toggle" aria-label="Menu" aria-expanded={menu} aria-controls="menu-prabu" onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button>
     </div></header>
     <main>
