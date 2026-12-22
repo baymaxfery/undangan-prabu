@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Image from 'next/image';
+import MapLink from './MapLink';
 import type { InvitationConfig } from './InvitationTemplate';
 import { RoyalAtmosphere } from './RoyalScene';
 import './chapters.css';
@@ -43,8 +44,8 @@ export default function RoyalChapters({config:c,date,countdown}: {
         <small>{date}</small>
         <h3>Akad / Pemberkatan</h3>
         {time && <b>{time}</b>}
-        <p>{c.eventLocation}</p>
-        {c.showResepsi && <><hr/><h3>Resepsi</h3><b>{c.resepsiTime}</b><p>{c.resepsiLocation}</p></>}
+        <p>{c.eventLocation}</p><MapLink address={c.eventLocation}/>
+        {c.showResepsi && <><hr/><h3>Resepsi</h3><b>{c.resepsiTime}</b><p>{c.resepsiLocation}</p><MapLink address={c.resepsiLocation}/></>}
       </div>
     </section>
     {c.showStory && <section className="kisah">

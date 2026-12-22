@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import Image from 'next/image';
+import MapLink from './MapLink';
 import RoyalChapters, { RoyalFarewell } from './RoyalChapters';
 import RoyalScene, { RoyalAtmosphere } from './RoyalScene';
 import FloatingLeaves from '@/components/FloatingLeaves';
@@ -326,12 +327,14 @@ export default function InvitationTemplate({
               <p className="text-xs uppercase tracking-widest font-bold opacity-70">Akad / Pemberkatan</p>
               <p className="text-sm font-semibold mt-1">{formattedDate}</p>
               <p className="text-xs opacity-80 mt-0.5">{config.eventLocation}</p>
+              <MapLink address={config.eventLocation}/>
             </div>
             {config.showResepsi && (
               <div className="pt-4 border-t border-current/10">
                 <p className="text-xs uppercase tracking-widest font-bold opacity-70">Resepsi</p>
                 <p className="text-sm font-semibold mt-1">{config.resepsiTime}</p>
                 <p className="text-xs opacity-80 mt-0.5">{config.resepsiLocation}</p>
+                <MapLink address={config.resepsiLocation}/>
               </div>
             )}
           </div>

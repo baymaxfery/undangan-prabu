@@ -1,7 +1,12 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, Suspense } from 'react';
+import Link from 'next/link';
+import Crop from './Crop';
+import MapLink from '@/components/MapLink';
+import { get, set, del } from 'idb-keyval';
+import './studio.css';
+import { useState, useRef, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { sample, DEFAULT_PHOTO, DEFAULT_GALLERY } from '@/lib/sample';
 import { getSupabase } from '@/lib/supabase';
@@ -16,12 +21,41 @@ interface GalleryItem {
   file?: File;
 }
 
+const draftKey = 'prabu-studio-1';
+const tabs = ['design','couple','gallery','extras'] as const;
+const labels = ['Desain','Acara','Album','Pelengkap'];
+const titles = ['Tema & sampul','Mempelai & acara','Album & cerita','Musik, tamu & hadiah'];
+type Draft = {
+  config: InvitationConfig;
+  slug:string;
+  guestNamePreview:string;
+  photoFile:File|null;
+  galleryItems:GalleryItem[];
+  musicFile:File|null;
+};
+
+function Listen({file,url}:{file:File|null;url:string}){
+  const audio = useRef<HTMLAudioElement>(null);
+  useEffect(()=>{
+    const src=file?URL.createObjectURL(file):url;
+    if(audio.current) audio.current.src=src;
+    return ()=>{if(file) URL.revokeObjectURL(src)};
+  },[file,url]);
+  return <audio className="w-full" ref={audio} controls preload="none"/>;
+}
+
 export default function StudioEditorPage() {
   return <Suspense fallback={<p>Memuat editor…</p>}><Studio /></Suspense>;
 }
 
 function Studio() {
-  const theme = useSearchParams().get('theme');
+  const [theme] = useState(useSearchParams().get('theme'));
+  const [ready,setReady]=useState(false);
+  const [status,setStatus]=useState('Memuat draf…');
+  const [crop,setCrop]=useState<{file:File;index?:number}|null>(null);
+  const [full,setFull]=useState(false);
+  const screen=useRef<HTMLDialogElement>(null);
+
   const keys = Object.keys(THEMES) as InvitationConfig['theme'][];
   const [activeTab, setActiveTab] = useState<'design' | 'couple' | 'gallery' | 'extras'>('design');
   const [slug, setSlug] = useState('andi-sinta');
@@ -44,20 +78,69 @@ function Studio() {
     ...sample,
   });
 
+  const step=tabs.indexOf(activeTab);
+  function go(i:number){
+    setActiveTab(tabs[i]);
+    window.scrollTo(0,0);
+  }
+
+  useEffect(()=>{
+    let alive=true;
+    get<Draft>(draftKey).then(d=>{
+      if(!alive) return;
+      if(d){
+        setConfig({...d.config,theme:Object.keys(THEMES).find(k=>k===theme) as InvitationConfig['theme'] || d.config.theme});
+        setSlug(d.slug);
+        setGuestNamePreview(d.guestNamePreview);
+        setPhotoFile(d.photoFile);
+        if(d.photoFile) setPhotoPreview(URL.createObjectURL(d.photoFile));
+        setMusicFile(d.musicFile);
+        setGalleryItems(d.galleryItems.map(item=>item.file?{...item,url:URL.createObjectURL(item.file)}:item));
+      }
+      if(theme) window.history.replaceState(null,'',window.location.pathname);
+      setReady(true);
+    }).catch(()=>{if(alive){setStatus('Draf tidak tersedia');setReady(true)}});
+    return ()=>{alive=false};
+  },[theme]);
+
+  useEffect(()=>{
+    if(!ready || createdSlug) return;
+    let alive=true;
+    const draft:Draft={slug,guestNamePreview,photoFile,galleryItems,musicFile,
+      config:{...config,showGift:false,bankName:'',bankNo:'',bankOwner:''}};
+    set(draftKey,draft).then(()=>{if(alive)setStatus('Draf tersimpan di perangkat ini')})
+      .catch(()=>{if(alive)setStatus('Draf gagal disimpan')});
+    return ()=>{alive=false};
+  },[ready,createdSlug,slug,guestNamePreview,photoFile,galleryItems,musicFile,config]);
+
+  function applyCrop(file?:File){
+    if(file && crop){
+      const url=URL.createObjectURL(file);
+      if(crop.index===undefined){
+        if(photoFile) URL.revokeObjectURL(photoPreview);
+        setPhotoFile(file);
+        setPhotoPreview(url);
+      }else{
+        URL.revokeObjectURL(galleryItems[crop.index].url);
+        setGalleryItems(items=>items.map((item,i)=>i===crop.index?{file,url}:item));
+      }
+    }
+    setCrop(null);
+  }
+
   function updateField<K extends keyof InvitationConfig>(key: K, value: InvitationConfig[K]) {
     setConfig((prev) => ({ ...prev, [key]: value }));
   }
 
   function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (file) {
-      setPhotoFile(file);
-      setPhotoPreview(URL.createObjectURL(file));
-    }
+    if(file) setCrop({file});
+    e.target.value='';
   }
 
   function handleGalleryUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []);
+    e.target.value="";
     const newItems = files.map((file) => ({
       url: URL.createObjectURL(file),
       file,
@@ -66,6 +149,7 @@ function Studio() {
   }
 
   function removeGalleryItem(index: number) {
+    if(galleryItems[index].file) URL.revokeObjectURL(galleryItems[index].url);
     setGalleryItems((prev) => prev.filter((_, i) => i !== index));
   }
 
@@ -80,6 +164,13 @@ function Studio() {
   }
 
   async function handlePublish() {
+    if(!/^[a-z0-9-]+$/.test(slug)){go(0);alert('Gunakan huruf kecil, angka, atau tanda hubung untuk tautan.');return}
+    if(![config.groomName,config.brideName,config.eventDate,config.eventLocation,...(config.showResepsi?[config.resepsiLocation,config.resepsiTime]:[])].every(v=>v.trim())){
+      go(1);alert('Lengkapi nama mempelai, waktu, dan lokasi acara.');return;
+    }
+    if(config.showMusic && config.musicMode==='custom' && !musicFile && !config.musicUrl){
+      go(3);alert('Pilih file musik terlebih dahulu.');return;
+    }
     if (config.showGift && (!config.bankName.trim() || !config.bankOwner.trim() || !config.bankNo.trim())) {
       setActiveTab('extras');
       alert('Lengkapi nama bank, nomor rekening, dan nama pemilik atau matikan Amplop Digital.');
@@ -93,7 +184,7 @@ function Studio() {
       }
 
       const finalGalleryUrls: string[] = [];
-      for (const item of galleryItems) {
+      for (const item of config.showGallery ? galleryItems : []) {
         if (item.file) {
           finalGalleryUrls.push(await uploadToSupabase(item.file, 'gallery'));
         } else {
@@ -102,7 +193,7 @@ function Studio() {
       }
 
       let finalMusicUrl = config.musicUrl || '';
-      if (config.musicMode === 'custom' && musicFile) {
+      if (config.showMusic && config.musicMode === 'custom' && !config.musicUrl && musicFile) {
         finalMusicUrl = await uploadToSupabase(musicFile, 'music');
       }
 
@@ -116,7 +207,7 @@ function Studio() {
             ...(!config.showGift && { bankName: '', bankNo: '', bankOwner: '' }),
             coverPhoto: finalPhotoUrl,
             galleryPhotos: finalGalleryUrls,
-            musicUrl: finalMusicUrl,
+            musicUrl: config.showMusic ? finalMusicUrl : '',
           },
         }),
       });
@@ -136,89 +227,63 @@ function Studio() {
     'Halo Admin UndanganPrabu, saya sedang mencoba membuat undangan website.'
   )}`;
 
+  if(!ready) return <p className="p-8">{status}</p>;
+  const preview = <InvitationTemplate
+    key={showCoverPreview?'cover':'inside'}
+    preview={{opened:!showCoverPreview,open:()=>setShowCoverPreview(false)}}
+    invitationId="" initialRsvps={[]} guestName={guestNamePreview}
+    config={{...config,coverPhoto:photoPreview,galleryPhotos:galleryItems.map(item=>item.url)}}/>;
+  const toggle=<button onClick={()=>setShowCoverPreview(!showCoverPreview)}>{showCoverPreview?'Lihat isi':'Lihat sampul'}</button>;
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800">
-      <header className="bg-white border-b px-4 sm:px-6 h-16 flex items-center justify-between sticky top-0 z-20">
-        <div className="flex items-center gap-3">
-          <span className="font-bold text-xl">
-            Undangan<span className="text-indigo-600">Prabu</span>
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">
-            <span className="line-through text-slate-400 font-normal">Rp 99.000</span>
-            GRATIS (Uji Coba)
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3">
-          <a
-            href={waHelpUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden sm:inline-block text-xs font-semibold text-slate-600 hover:text-emerald-600 px-3 py-2"
-          >
-            Chat Admin (WA)
-          </a>
-          <button
-            onClick={handlePublish}
-            disabled={loading}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-xl disabled:opacity-50"
-          >
-            {loading ? 'Mengupload & Menyimpan...' : 'Buat Gratis Sekarang'}
-          </button>
+    <div className="studio">
+      {crop && <Crop file={crop.file} close={applyCrop}/>}
+      <header className="studio-head">
+        <Link href="/" className="wordmark">Undangan<b>Prabu</b></Link>
+        <div>
+          <a href={waHelpUrl} target="_blank" rel="noreferrer">Bantuan</a>
+          <button className="outline-preview" onClick={()=>{setFull(true);screen.current?.showModal()}}>Pratinjau</button>
+          <button className="pine" onClick={handlePublish} disabled={loading}>{loading?'Menyimpan…':'Terbitkan'}</button>
         </div>
       </header>
-
-      <main className="max-w-6xl mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* PANEL KIRI: EDITOR 4 TAB */}
-        <section className="lg:col-span-7 bg-white rounded-2xl border overflow-hidden h-fit">
-          <div className="grid grid-cols-2 xl:grid-cols-4 border-b bg-slate-50 px-2 pt-2 gap-1">
-            {[
-              { id: 'design', label: '1. Tema & Sampul' },
-              { id: 'couple', label: '2. Mempelai & Acara' },
-              { id: 'gallery', label: '3. Album & Cerita' },
-              { id: 'extras', label: '4. Musik, Tamu & Hadiah' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`px-1 py-2.5 text-xs rounded-t-xl ${
-                  activeTab === tab.id
-                    ? 'border-b-2 border-indigo-600 text-indigo-600 bg-white font-semibold'
-                    : 'text-slate-500 hover:text-slate-700 font-medium'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+      <dialog ref={screen} className="whole" onClose={()=>setFull(false)} aria-label="Pratinjau layar penuh">
+        <div className="preview-bar">{toggle}<button onClick={()=>screen.current?.close()}>Kembali ke editor　×</button></div>
+        <div className="frame">{full && preview}</div>
+      </dialog>
+      <main className="desk">
+        <section className="work">
+          <div className="studio-intro">
+            <small>Wedding Studio</small>
+            <h1>{titles[step]}</h1>
+            <div className="save-state"><span role="status">{status}</span>
+              <button onClick={async()=>{
+                if(!confirm('Hapus draf lokal beserta foto dan musik?'))return;
+                try{await del(draftKey);window.location.reload()}catch{setStatus('Gagal menghapus draf')}
+              }}>Mulai ulang</button>
+            </div>
           </div>
-
-          <div className="p-6 space-y-5">
+          <div className="paper">
+          <nav aria-label="Langkah editor">
+            {tabs.map((key,i)=><button key={key} aria-current={i===step?'step':undefined} onClick={()=>go(i)}>
+              <b>{i+1}</b>{labels[i]}</button>)}
+          </nav>
+          <progress aria-label="Langkah" max={4} value={step+1}/>
+          <div className="fields space-y-5">
             {/* TAB 1 */}
             {activeTab === 'design' && (
               <div className="space-y-5">
                 <div>
-                  <label className="block text-sm font-semibold mb-2">Pilih Tema</label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {keys.map((key) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => updateField('theme', key)}
-                        className={`p-3 rounded-xl text-xs font-semibold capitalize border ${
-                          config.theme === key ? 'border-2 border-indigo-600 bg-indigo-50' : 'border-slate-200'
-                        }`}
-                      >
-                        <span className="inline-block rounded-full size-2 mr-1" style={{ background: THEMES[key].accent }} />
-                        {key === 'royal' ? 'Royal Javanese' : key}
-                      </button>
-                    ))}
+                  <div className="chooser">{keys.map((key,i)=>(
+                    <button key={key} aria-pressed={config.theme===key} onClick={()=>updateField('theme',key)}>
+                      <span style={{backgroundColor:THEMES[key].bg,color:THEMES[key].text}}>
+                        {key==='royal'? <Image src="/pendopo.webp" alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
+                      </span>
+                      {['Royal Javanese','Minimalist Sage','Classic Gold','Romantic Rose','Luxury Dark','Garden'][i]}
+                    </button>))}
                   </div>
                 </div>
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-semibold text-slate-500">Request Link Undangan</label>
+                    <label className="text-xs font-semibold text-slate-500">Tautan undangan</label>
                     <input
                       type="text"
                       value={slug}
@@ -242,15 +307,16 @@ function Studio() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-500">Upload Foto Sampul Utama</label>
+                  <label className="text-xs font-semibold text-slate-500">Foto sampul</label>
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={handlePhotoChange}
+                    aria-label="Foto sampul" onChange={handlePhotoChange}
                     className="block w-full mt-1 text-xs border border-dashed rounded-xl p-3"
                   />
                 </div>
 
+                {photoFile && <button className="text-sm underline" onClick={()=>setCrop({file:photoFile})}>Potong lagi · {photoFile.name}</button>}
                 <div>
                   <label className="text-xs font-semibold text-slate-500">Kutipan / Doa Pembuka</label>
                   <textarea
@@ -320,6 +386,7 @@ function Studio() {
                       className="border rounded-lg px-3 py-2 text-sm"
                     />
                   </div>
+                  <MapLink address={config.eventLocation}/>
                 </div>
 
                 <div className="border rounded-xl p-4 space-y-3">
@@ -350,6 +417,7 @@ function Studio() {
                       className="border rounded-lg px-3 py-2 text-sm"
                     />
                   </div>
+                  <MapLink address={config.resepsiLocation}/>
                 </div>
               </div>
             )}
@@ -379,6 +447,7 @@ function Studio() {
                   <div className="grid grid-cols-4 gap-2">
                     {galleryItems.map((item, idx) => (
                       <div key={idx} className="relative aspect-square rounded-lg overflow-hidden border">
+                        {item.file && <button className="absolute z-10 bottom-0 inset-x-0 bg-black/75 text-white text-xs py-2" onClick={()=>setCrop({file:item.file!,index:idx})}>Potong</button>}
                         <Image fill unoptimized src={item.url} alt="" className="w-full h-full object-cover" />
                         <button
                           type="button"
@@ -451,22 +520,24 @@ function Studio() {
                       Aktifkan Musik
                     </label>
                   </div>
-                  <select
-                    value={config.musicMode || 'builtin'}
-                    onChange={(e) => updateField('musicMode', e.target.value as 'builtin' | 'custom')}
-                    className="w-full border rounded-xl px-3 py-2 text-sm"
-                  >
-                    <option value="builtin">Melodi Piano Romantis (Bawaan Studio)</option>
-                    <option value="custom">Upload Lagu MP3 Sendiri</option>
-                  </select>
-                  {config.musicMode === 'custom' && (
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      onChange={(e) => setMusicFile(e.target.files?.[0] || null)}
-                      className="block w-full text-xs border border-dashed rounded-xl p-3"
-                    />
-                  )}
+                  {config.showMusic && <>
+                    <select aria-label="Pilih musik" value={config.musicMode==='builtin'?'builtin':config.musicUrl||'custom'}
+                      onChange={e=>{
+                        const value=e.target.value;
+                        setConfig(prev=>({...prev,musicMode:value==='builtin'?'builtin':'custom',musicUrl:value.startsWith('/')?value:''}));
+                      }} className="w-full border rounded-xl px-3 py-2 text-sm">
+                      <option value="builtin">Melodi bawaan</option>
+                      <option value="/senja.mp3">Senja di Pendopo</option>
+                      <option value="/embun.mp3">Embun Pagi</option>
+                      <option value="custom">Unggah MP3 sendiri</option>
+                    </select>
+                    {config.musicMode==='custom' && !config.musicUrl && <>
+                      <input type="file" accept="audio/mpeg,.mp3" onChange={e=>setMusicFile(e.target.files?.[0]||null)} />
+                      {musicFile && <p>{musicFile.name}</p>}
+                    </>}
+                    {config.musicMode==='custom' && (config.musicUrl||musicFile) &&
+                      <Listen file={config.musicUrl?null:musicFile} url={config.musicUrl||''}/>}
+                  </>}
                 </div>
 
                 <div className="pt-4 border-t space-y-2">
@@ -502,6 +573,7 @@ function Studio() {
                     </label>
                   </div>
 
+                  {config.showGift && <p className="text-xs">Demi privasi, data rekening tidak tersimpan di draf. Isi ulang setelah memuat ulang halaman.</p>}
                   {config.showGift && (
                     <div className="grid sm:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border">
                       <input
@@ -531,31 +603,17 @@ function Studio() {
               </div>
             )}
           </div>
+          <div className="step-end"><button disabled={!step} onClick={()=>go(step-1)}>Kembali</button>
+            <span>{step+1} dari 4</span>
+            {step<3?<button className="pine" onClick={()=>go(step+1)}>Lanjut →</button>:
+              <button className="pine" disabled={loading} onClick={handlePublish}>Terbitkan</button>}
+          </div>
+          </div>
         </section>
-
-        {/* PANEL KANAN: LIVE PREVIEW */}
-        <aside className="lg:col-span-5 min-w-0 flex flex-col items-center">
-          <div className="w-full max-w-[360px] flex justify-between items-center mb-2">
-            <span className="text-xs font-semibold text-slate-500 uppercase">Live Preview</span>
-            <button
-              type="button"
-              onClick={() => setShowCoverPreview(!showCoverPreview)}
-              className="text-xs bg-white border px-3 py-1 rounded-full font-medium shadow-sm"
-            >
-              {showCoverPreview ? 'Lihat Isi Undangan' : 'Lihat Sampul Tamu'}
-            </button>
-          </div>
-
-          <div key={showCoverPreview ? 'cover' : 'body'}
-            className="w-full max-w-[360px] h-[620px] rounded-[36px] border-8 border-slate-900 overflow-hidden shadow-xl relative isolate [transform:translateZ(0)]">
-            <InvitationTemplate
-              preview={{ opened: !showCoverPreview, open: () => setShowCoverPreview(false) }}
-              invitationId=""
-              initialRsvps={[]}
-              guestName={guestNamePreview}
-              config={{ ...config, coverPhoto: photoPreview, galleryPhotos: galleryItems.map(item => item.url) }}
-            />
-          </div>
+        <aside className="monitor">
+          <div className="preview-bar"><small>Pratinjau langsung</small>{toggle}</div>
+          <div className="frame">{!full && preview}</div>
+          <p>Musik dapat dicoba di tab Pelengkap.</p>
         </aside>
       </main>
 
