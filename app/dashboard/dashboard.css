@@ -159,3 +159,9 @@
 .customer .past-item>button {margin-left:14px;color:#982b2b}
 .customer .past-item .danger {background:#982b2b;color:white}
 .customer .past-panel button:disabled {opacity:.45;cursor:not-allowed}
+.customer .admin-switch {display:flex;gap:8px;margin-top:18px}
+.customer .admin-switch [aria-pressed=true] {background:#d7ebe1;border-color:#447d6a;font-weight:bold}
+.customer .admin-slug {margin-bottom:14px;color:#526861}
+.customer .past-item>a {display:inline-block;background:#f0f6f2}
+.customer .past-item>button,.customer .admin-warning {color:#952f28;font-weight:bold}
+.customer .admin-warning {background:#fff1eb;padding:12px;border-radius:10px}
