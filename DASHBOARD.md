@@ -1,3 +1,5 @@
+> Panduan ini untuk V7. Setelah V7 terpasang, ikuti [panduan V8](V8.md) untuk login, draf lokal dan statistik terbaru.
+
 # Dashboard pelanggan V7
 
 ## Sebelum rilis

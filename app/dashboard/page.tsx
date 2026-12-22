@@ -4,13 +4,20 @@ import Link from "next/link";
 import { account } from "@/lib/supabase";
 import "./dashboard.css";
 
+import SignIn from "@/components/SignIn";
+import { DraftList } from "@/components/DraftList";
 type Invite = {
   slug: string;
   id: string;
   config: { groomName: string; brideName: string };
 };
-type Guest = { id: string; name: string; phone: string };
-type Answer = { guest_name: string; attendance: string };
+type Guest = {
+  response_id: string | null;
+  id: string;
+  name: string;
+  phone: string;
+};
+type Answer = { id: string; guest_name: string; attendance: string };
 const title = (i: Invite) => i.config.groomName + " & " + i.config.brideName;
 
 export default function Dashboard() {
@@ -76,36 +83,7 @@ export default function Dashboard() {
       <section>
         <small>DASHBOARD PELANGGAN</small>
         <h1>{invite ? title(invite) : "Undangan saya"}</h1>
-        {uid === "" && (
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const email = String(
-                new FormData(e.currentTarget).get("email"),
-              ).trim();
-              say("Mengirim…");
-              const { error } = await account().auth.signInWithOtp({
-                email,
-                options: { emailRedirectTo: location.origin + "/dashboard" },
-              });
-              say(
-                error
-                  ? "Gagal mengirim. Coba lagi beberapa saat lagi."
-                  : "Cek email dan buka tautan di browser ini untuk masuk.",
-              );
-            }}
-          >
-            <p>Masuk atau daftar dengan tautan sekali pakai.</p>
-            <input
-              name="email"
-              required
-              type="email"
-              aria-label="Email"
-              placeholder="Email Anda"
-            />
-            <button className="solid">Kirim tautan masuk</button>
-          </form>
-        )}
+        {uid === "" && <SignIn />}
         <p role="status">{msg}</p>
         {uid && (
           <div className="tools">
@@ -133,9 +111,10 @@ export default function Dashboard() {
                 <a href={"/" + invite.slug}>Lihat undangan</a>
               </>
             )}
-            <Link href="/editor">+ Buat baru</Link>
+            <Link href="/editor?new=1">+ Buat baru</Link>
           </div>
         )}
+        {uid && <DraftList uid={uid} />}
         {invite && <Roster key={invite.slug} invite={invite} />}
       </section>
     </main>
@@ -161,7 +140,7 @@ function Roster({ invite }: { invite: Invite }) {
       for (let start = 0; ; start += 500) {
         const { data, error } = await client
           .from("invitation_guests")
-          .select("id,name,phone")
+          .select("id,name,phone,response_id")
           .eq("slug", slug)
           .order("name")
           .order("id")
@@ -173,7 +152,7 @@ function Roster({ invite }: { invite: Invite }) {
       for (let start = 0; ; start += 500) {
         const { data, error } = await client
           .from("rsvps")
-          .select("guest_name,attendance")
+          .select("id,guest_name,attendance")
           .eq("invitation_id", id)
           .order("created_at", { ascending: false })
           .order("id")
@@ -233,12 +212,14 @@ function Roster({ invite }: { invite: Invite }) {
     search("");
     reload();
   }
-  function wa(name: string, phone = "") {
+  const linked = new Set(guests.map((g) => g.response_id).filter(Boolean));
+  const confirmed = answers.filter((a) => linked.has(a.id));
+  function wa(name: string, phone = "", ticket = "") {
     const link =
       location.origin +
       "/" +
       slug +
-      (name ? "?to=" + encodeURIComponent(name) : "");
+      (name ? "?to=" + encodeURIComponent(name) + "#tamu=" + ticket : "");
     return (
       "https://wa.me/" +
       phone +
@@ -268,11 +249,14 @@ function Roster({ invite }: { invite: Invite }) {
           <div className="numbers">
             {[
               ["Tamu terdaftar", guests.length],
-              ["RSVP masuk", answers.length],
-              ["Hadir", answers.filter((a) => a.attendance === "hadir").length],
+              ["Sudah menjawab", confirmed.length],
+              [
+                "Hadir",
+                confirmed.filter((a) => a.attendance === "hadir").length,
+              ],
               [
                 "Berhalangan",
-                answers.filter((a) => a.attendance === "tidak_hadir").length,
+                confirmed.filter((a) => a.attendance === "tidak_hadir").length,
               ],
             ].map(([k, n]) => (
               <article key={k}>
@@ -281,11 +265,17 @@ function Roster({ invite }: { invite: Invite }) {
               </article>
             ))}
           </div>
+          <p>
+            Ringkasan hanya menghitung jawaban terakhir dari tiap tautan pribadi
+            di daftar tamu.
+          </p>
           <details>
-            <summary>Riwayat RSVP · setiap kiriman dihitung</summary>
+            <summary>
+              Riwayat RSVP · {answers.length - confirmed.length} di luar daftar
+            </summary>
             {answers.map((a, i) => (
               <p key={i}>
-                {a.guest_name} ·{" "}
+                {a.guest_name} {linked.has(a.id) ? "" : "(di luar daftar)"} ·{" "}
                 {a.attendance === "hadir"
                   ? "Hadir"
                   : a.attendance === "tidak_hadir"
@@ -353,7 +343,11 @@ function Roster({ invite }: { invite: Invite }) {
                   <b>{g.name}</b>
                   <p>{g.phone}</p>
                 </div>
-                <a href={wa(g.name, g.phone)} target="_blank" rel="noreferrer">
+                <a
+                  href={wa(g.name, g.phone, g.id)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   WhatsApp ↗
                 </a>
                 <button

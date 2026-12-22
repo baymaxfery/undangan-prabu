@@ -85,3 +85,9 @@ body:has(.studio dialog[open]) {overflow:hidden}
  .fields .flex {gap:8px;flex-wrap:wrap}
  .step-end {padding:12px}
 }
+.studio .login-box{margin:auto;width:min(92vw,400px);padding:26px;border-radius:22px;color:#103f36;background:#fffdf6}
+.login-box::backdrop{background:#001f1acc}
+.login-box h2{font:32px Georgia;margin:0 0 14px}
+.login-box .prabu-login{display:grid;gap:14px;font-size:14px}
+.login-box .prabu-login :is(button,input){border:1px solid #103f3655;border-radius:12px;padding:13px;width:100%;min-width:0}
+.login-box .solid{background:#103f36;color:white}

@@ -8,7 +8,7 @@ import { get, set, del } from 'idb-keyval';
 import './studio.css';
 import { useState, useRef, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { sample, DEFAULT_PHOTO, DEFAULT_GALLERY } from '@/lib/sample';
+import { nextDemoDate, sample, DEFAULT_PHOTO, DEFAULT_GALLERY } from '@/lib/sample';
 import { account, getSupabase } from '@/lib/supabase';
 import InvitationTemplate, { THEMES } from '@/components/InvitationTemplate';
 import type { InvitationConfig } from '@/components/InvitationTemplate';
@@ -21,7 +21,7 @@ interface GalleryItem {
   file?: File;
 }
 
-const draftKey = 'prabu-studio-1';
+import SignIn from '@/components/SignIn';
 const tabs = ['design','couple','gallery','extras'] as const;
 const labels = ['Desain','Acara','Album','Pelengkap'];
 const titles = ['Tema & sampul','Mempelai & acara','Album & cerita','Musik, tamu & hadiah'];
@@ -50,6 +50,13 @@ export default function StudioEditorPage() {
 
 function Studio() {
   const edit=useSearchParams().get('edit') || '';
+  const [draftKey,setKey]=useState('');
+  const [owner,setOwner]=useState('');
+  const [draftId,setId]=useState('');
+  const [loginNeeded,askLogin]=useState(false);
+  const login=useRef<HTMLDialogElement>(null);
+  const pending=useRef(false);
+  const [initial,baseline]=useState<InvitationConfig|null>(null);
   const [theme] = useState(useSearchParams().get('theme'));
   const [ready,setReady]=useState(false);
   const [status,setStatus]=useState('Memuat draf…');
@@ -87,50 +94,107 @@ function Studio() {
 
   useEffect(()=>{
     let alive=true;
-    if(edit){
-      async function load(){
-        const {data:{user}}=await account().auth.getUser();
-        if(!user) throw Error();
-        const {data}=await account().from('invitations').select('config').eq('owner_id',user.id).eq('slug',edit).single();
-        if(!data) throw Error();
-        if(!alive)return;
-        const c:InvitationConfig=data.config;
-        setSlug(edit);
-        setConfig(prev=>({...prev,...c}));
-        setPhotoPreview(c.coverPhoto || '');
-        setGalleryItems((c.galleryPhotos||[]).map(url=>({url})));
-        setStatus('Perubahan diterapkan saat disimpan');
-        setReady(true);
+    async function load(){
+      const params=new URLSearchParams(location.search);
+      const callback=location.hash.includes('access_token=');
+      const {data:{session}}=await account().auth.getSession();
+      const uid=session?.user.id||'';
+      const back=callback&&uid?localStorage.getItem('prabu-return'):null;
+      if(back?.startsWith('edit:')){
+        localStorage.removeItem('prabu-return');
+        location.replace('/editor?edit='+encodeURIComponent(back.slice(5)));
+        return;
       }
-      load().catch(()=>{if(alive)setStatus('Undangan tidak tersedia. Periksa akun Anda.')});
-      return ()=>{alive=false};
-    }
-    get<Draft>(draftKey).then(d=>{
-      if(!alive) return;
-      if(d){
-        setConfig({...d.config,theme:Object.keys(THEMES).find(k=>k===theme) as InvitationConfig['theme'] || d.config.theme});
-        setSlug(d.slug);
-        setGuestNamePreview(d.guestNamePreview);
-        setPhotoFile(d.photoFile);
-        if(d.photoFile) setPhotoPreview(URL.createObjectURL(d.photoFile));
-        setMusicFile(d.musicFile);
-        setGalleryItems(d.galleryItems.map(item=>item.file?{...item,url:URL.createObjectURL(item.file)}:item));
+      const prefix='prabu8:'+(uid||'visitor')+':';
+      const last=prefix+'last';
+      const requested=back||params.get('draft')||(!params.has('new')&&localStorage.getItem(last));
+      const id=requested && /^[a-f0-9-]{36}$/.test(requested)?requested:crypto.randomUUID();
+      const key=prefix+(edit?'edit:'+edit:'new:'+id);
+      let base:InvitationConfig={...sample,eventDate:nextDemoDate(),theme:'sage'};
+      if(edit){
+        if(!uid){if(alive)askLogin(true);return}
+        const {data}=await account().from('invitations').select('config').eq('owner_id',uid).eq('slug',edit).single();
+        if(!data)throw Error();
+        base={...base,...data.config};
       }
-      if(theme) window.history.replaceState(null,'',window.location.pathname);
+      let d=await get<Draft>(key);
+      if(!alive)return;
+      if(back&&!edit){
+        const source='prabu8:visitor:new:'+id;
+        const old=await get<Draft>(source);
+        if(old&&!d){
+          await set(key,old);
+          await del(source);
+          d=old;
+        }
+        localStorage.removeItem('prabu-return');
+      }
+      if(!alive)return;
+      if(!edit){
+        localStorage.setItem(last,id);
+        window.history.replaceState(null,'','/editor?draft='+id);
+      }
+      const c=d?{...d.config,...(edit?{showGift:base.showGift,bankName:base.bankName,bankNo:base.bankNo,bankOwner:base.bankOwner}:{})}:base;
+      if(!edit&&theme&&Object.hasOwn(THEMES,theme))c.theme=theme as InvitationConfig['theme'];
+      baseline(base);
+      setOwner(uid);
+      setId(id);
+      setKey(key);
+      setConfig(c);
+      setSlug(edit||d?.slug||'andi-sinta');
+      if(d)setGuestNamePreview(d.guestNamePreview);
+      setPhotoFile(d?.photoFile||null);
+      setPhotoPreview(d?.photoFile?URL.createObjectURL(d.photoFile):c.coverPhoto||'');
+      setMusicFile(d?.musicFile||null);
+      const photos:GalleryItem[]=d?.galleryItems||(c.galleryPhotos||[]).map(url=>({url}));
+      setGalleryItems(photos.map(item=>item.file?{...item,url:URL.createObjectURL(item.file)}:item));
+      setStatus(edit?'Perubahan diterapkan saat disimpan':'Menyiapkan draf…');
       setReady(true);
-    }).catch(()=>{if(alive){setStatus('Draf tidak tersedia');setReady(true)}});
+    }
+    load().catch(()=>{if(alive)setStatus('Gagal membuka draf. Periksa akun, koneksi dan izin penyimpanan browser.')});
     return ()=>{alive=false};
   },[theme,edit]);
 
+  const dirty=!!(ready&&!createdSlug&&edit&&(config!==initial||photoFile||musicFile||
+    JSON.stringify(galleryItems.map(item=>item.url))!==JSON.stringify(initial?.galleryPhotos||[])));
   useEffect(()=>{
-    if(edit || !ready || createdSlug) return;
+    if(!ready||createdSlug||!draftKey||(edit&&!dirty))return;
     let alive=true;
+    pending.current=true;
     const draft:Draft={slug,guestNamePreview,photoFile,galleryItems,musicFile,
       config:{...config,showGift:false,bankName:'',bankNo:'',bankOwner:''}};
-    set(draftKey,draft).then(()=>{if(alive)setStatus('Draf tersimpan di perangkat ini')})
-      .catch(()=>{if(alive)setStatus('Draf gagal disimpan')});
+    set(draftKey,draft).then(()=>{if(alive){
+      pending.current=false;
+      setStatus(edit?'Draf lokal tersimpan · belum diterbitkan':'Draf tersimpan di perangkat ini')
+    }}).catch(()=>{if(alive)setStatus('Draf gagal disimpan')});
     return ()=>{alive=false};
-  },[edit,ready,createdSlug,slug,guestNamePreview,photoFile,galleryItems,musicFile,config]);
+  },[draftKey,dirty,edit,ready,createdSlug,slug,guestNamePreview,photoFile,galleryItems,musicFile,config]);
+
+  useEffect(()=>{
+    if(!ready||createdSlug)return;
+    function warn(e:BeforeUnloadEvent){
+      if(dirty||pending.current||config.showGift){e.preventDefault();e.returnValue=true}
+    }
+    function leave(e:MouseEvent){
+      const link=e.target instanceof Element?e.target.closest('a'):null;
+      if(link&&link.target!=='_blank'&&(dirty||pending.current||config.showGift)&&
+        !confirm('Keluar dari editor? Perubahan belum diterbitkan. Data rekening tidak disimpan dalam draf.')){
+        e.preventDefault();e.stopPropagation()
+      }
+    }
+    window.addEventListener('beforeunload',warn);
+    document.addEventListener('click',leave,true);
+    const {data:{subscription}}=account().auth.onAuthStateChange((event,s)=>{
+      if(event==='INITIAL_SESSION')return;
+      if(owner&&owner!==s?.user.id){setReady(false);setStatus('Akun berubah. Silakan buka ulang editor.')}
+      if(!owner&&s){
+        setReady(false);
+        login.current?.close();
+        setStatus('Login berhasil. Lanjutkan di tab dari email.');
+      }
+    });
+    return ()=>{subscription.unsubscribe();window.removeEventListener('beforeunload',warn);document.removeEventListener('click',leave,true)};
+  },[dirty,ready,createdSlug,config.showGift,owner,draftId]);
 
   function applyCrop(file?:File){
     if(file && crop){
@@ -199,7 +263,12 @@ function Studio() {
     try {
       const {data:{session}}=await account().auth.getSession();
       if(!session){
-        if(confirm('Masuk lewat email untuk menerbitkan undangan. Buka Dashboard di tab baru lalu kembali ke sini setelah masuk.'))window.open('/dashboard','_blank','noopener');
+        if(pending.current){alert('Pastikan draf berhasil disimpan sebelum masuk.');return}
+        login.current?.showModal();
+        return;
+      }
+      if(owner!==session.user.id){
+        alert('Sesi telah berubah. Lanjutkan di tab yang terbuka setelah login.');
         return;
       }
       let finalPhotoUrl = config.coverPhoto;
@@ -239,7 +308,10 @@ function Studio() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal menyimpan');
 
+      pending.current=false;
       setCreatedSlug(data.slug);
+      await del(draftKey).catch(()=>alert('Undangan tersimpan, namun salinan lokal belum terhapus.'));
+      if(!edit&&localStorage.getItem('prabu8:'+owner+':last')===draftId)localStorage.removeItem('prabu8:'+owner+':last');
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : 'Terjadi kesalahan');
     } finally {
@@ -251,6 +323,7 @@ function Studio() {
     'Halo Admin UndanganPrabu, saya sedang mencoba membuat undangan website.'
   )}`;
 
+  if(loginNeeded)return <main className="studio"><section className="login-box"><h2>Edit undangan</h2><SignIn draft={'edit:'+edit}/><Link href="/dashboard">Dashboard</Link></section></main>;
   if(!ready) return <p className="p-8">{status} <Link href="/dashboard">Dashboard</Link></p>;
   const preview = <InvitationTemplate
     key={showCoverPreview?'cover':'inside'}
@@ -260,6 +333,7 @@ function Studio() {
   const toggle=<button onClick={()=>setShowCoverPreview(!showCoverPreview)}>{showCoverPreview?'Lihat isi':'Lihat sampul'}</button>;
   return (
     <div className="studio">
+      <dialog className="login-box" ref={login}><h2>Satu langkah lagi</h2><SignIn draft={draftId}/><button onClick={()=>login.current?.close()}>Kembali ke editor</button></dialog>
       {crop && <Crop file={crop.file} close={applyCrop}/>}
       <header className="studio-head">
         <Link href="/" className="wordmark">Undangan<b>Prabu</b></Link>
@@ -279,9 +353,9 @@ function Studio() {
             <small>Wedding Studio</small>
             <h1>{titles[step]}</h1>
             <div className="save-state"><span role="status">{status}</span>
-              {edit?<Link href="/dashboard">Dashboard</Link>:<button onClick={async()=>{
+              {edit?<><Link href="/dashboard">Dashboard</Link>{dirty&&<button onClick={async()=>{if(confirm('Buang draf dan muat versi terbit?')){await del(draftKey);setReady(false);setTimeout(()=>location.reload(),100)}}}>Buang draf</button>}</>:<button onClick={async()=>{
                 if(!confirm('Hapus draf lokal beserta foto dan musik?'))return;
-                try{await del(draftKey);window.location.reload()}catch{setStatus('Gagal menghapus draf')}
+                try{await del(draftKey);setReady(false);setTimeout(()=>location.reload(),100)}catch{setStatus('Gagal menghapus draf')}
               }}>Mulai ulang</button>}
             </div>
           </div>
@@ -650,7 +724,7 @@ function Studio() {
 
             <div className="bg-slate-50 border rounded-xl p-3 space-y-2">
               <label className="block text-xs font-semibold text-slate-600">
-                Dikirim untuk siapa? (Ketik nama tamu untuk membuat link khusus):
+                Tautan umum dengan sapaan. Untuk RSVP terhitung per tamu, bagikan dari Dashboard.
               </label>
               <input
                 type="text"
@@ -696,10 +770,10 @@ function Studio() {
               Chat Admin via WhatsApp
             </a>
             <button
-              onClick={() => setCreatedSlug(null)}
+              onClick={() => location.replace("/dashboard")}
               className="block w-full text-center text-xs text-slate-400 hover:text-slate-600"
             >
-              Tutup
+              Ke Dashboard
             </button>
           </div>
         </div>

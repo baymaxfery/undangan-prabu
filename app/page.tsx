@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import InvitationTemplate, { THEMES, type InvitationConfig } from '@/components/InvitationTemplate';
 import { RoyalAtmosphere } from '@/components/RoyalScene';
-import { sample, DEFAULT_GALLERY, DEFAULT_PHOTO } from '@/lib/sample';
+import { nextDemoDate, sample, DEFAULT_GALLERY, DEFAULT_PHOTO } from '@/lib/sample';
 import './home.css';
 
 type Theme = InvitationConfig['theme'];
@@ -35,6 +35,12 @@ function Brand(){
 
 export default function LandingPage(){
   const dialog=useRef<HTMLDialogElement>(null);
+  const [date,setDate]=useState('');
+  useEffect(()=>{
+    const timer=setTimeout(()=>setDate(nextDemoDate()),0);
+    return ()=>clearTimeout(timer);
+  },[]);
+  const label=date.slice(0,10).split('-').reverse().join(' · ');
   const [theme,setTheme]=useState<Theme>('royal');
   const [opened,setOpened]=useState(false);
   const [filter,setFilter]=useState('Semua');
@@ -71,7 +77,7 @@ export default function LandingPage(){
             <button className="handset" onClick={()=>demo('royal')} aria-label="Buka demo Royal Javanese">
               <div className="screen">
                 <span className="paint"/><span className="dusk"/>
-                <span className="phone-type">THE WEDDING OF<strong>Andi &amp; Sinta</strong>20 · 12 · 2026</span>
+                <span className="phone-type">THE WEDDING OF<strong>Andi &amp; Sinta</strong>{label}</span>
                 <RoyalAtmosphere/>
                 <span className="open-label">Buka Undangan</span>
               </div>
@@ -89,7 +95,7 @@ export default function LandingPage(){
             <button className="swatch" style={{background:THEMES[t.id].bg,color:THEMES[t.id].text}} onClick={()=>demo(t.id)} aria-label={'Demo '+t.name}>
               <span style={{backgroundImage:'url('+t.art+')'}}/>
               <strong>Andi &amp; Sinta</strong>
-              <i>20　·　12　·　2026</i>
+              <i>{label}</i>
             </button>
             <h3>{t.name}</h3>
             <div><button onClick={()=>demo(t.id)}>Lihat demo</button><Link href={editor(t.id)}>Pakai tema <Arrow/></Link></div>
@@ -119,7 +125,7 @@ export default function LandingPage(){
     <dialog ref={dialog} aria-label="Demo undangan" onClose={()=>setOpened(false)}>
       <div className="toolbar"><b>{collection.find(t=>t.id===theme)?.name}</b><button onClick={()=>dialog.current?.close()} aria-label="Tutup demo">×</button></div>
       <div className="sample" key={theme+opened}>
-        <InvitationTemplate config={{...sample,theme}} guestName="Tamu Istimewa" invitationId="" initialRsvps={[]} preview={{opened,open:()=>setOpened(true)}}/>
+        <InvitationTemplate config={{...sample,theme,eventDate:date}} guestName="Tamu Istimewa" invitationId="" initialRsvps={[]} preview={{opened,open:()=>setOpened(true)}}/>
       </div>
       <div className="toolbar"><button onClick={()=>setOpened(!opened)}>{opened?'Lihat sampul':'Lihat isi'}</button>
         <Link href={editor(theme)} className="pill" onClick={()=>dialog.current?.close()}>Pakai tema <Arrow/></Link></div>

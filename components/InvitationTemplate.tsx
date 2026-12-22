@@ -72,6 +72,12 @@ export default function InvitationTemplate({
   const isOpened = preview?.opened ?? opened;
   const royal = config.theme === 'royal';
   const [isPlaying, setIsPlaying] = useState(false);
+  const [ticket,setTicket]=useState('');
+  const [notice,setNotice]=useState('');
+  useEffect(()=>{
+    const timer=setTimeout(()=>setTicket(new URLSearchParams(location.hash.slice(1)).get('tamu')||''),0);
+    return ()=>clearTimeout(timer);
+  },[]);
   const [rsvps, setRsvps] = useState<RsvpItem[]>(initialRsvps);
   const [rsvpName, setRsvpName] = useState(guestName !== 'Bapak/Ibu/Saudara/i' ? guestName : '');
   const [attendance, setAttendance] = useState('hadir');
@@ -168,7 +174,9 @@ export default function InvitationTemplate({
     setSending(true);
     const supabase = getSupabase();
 
-    const { data, error } = await supabase
+    const { data, error } = ticket ? await supabase.rpc('reply_to_guest',{
+      p_guest:ticket,p_invitation:invitationId,p_attendance:attendance,p_message:message.trim()
+    }).single<RsvpItem>() : await supabase
       .from('rsvps')
       .insert({
         invitation_id: invitationId,
@@ -181,9 +189,10 @@ export default function InvitationTemplate({
 
     setSending(false);
     if (!error && data) {
-      setRsvps([data, ...rsvps]);
+      setRsvps(prev=>[data,...prev.filter(item=>item.id!==data.id)]);
+      setNotice('Terima kasih, jawaban Anda tersimpan.');
       setMessage('');
-    }
+    }else setNotice('Jawaban gagal disimpan. Periksa tautan atau coba lagi.');
   }
 
   const formattedDate = config.eventDate
@@ -388,11 +397,12 @@ export default function InvitationTemplate({
               <p className="text-xs font-bold text-center uppercase tracking-wider opacity-80">
                 RSVP & Ucapan Doa
               </p>
+              <p role="status">{notice || (ticket?'Kirim lagi untuk memperbarui jawaban Anda.':'')}</p>
               <form onSubmit={handleRsvpSubmit} className="space-y-2.5">
                 <input
                   type="text"
                   required
-                  value={rsvpName}
+                  readOnly={!!ticket} value={rsvpName}
                   onChange={(e) => setRsvpName(e.target.value)}
                   placeholder="Nama Anda"
                   className="w-full text-xs p-2.5 rounded-lg border bg-white text-slate-800"
@@ -408,7 +418,7 @@ export default function InvitationTemplate({
                 <textarea
                   required
                   rows={2}
-                  value={message}
+                  maxLength={2000} value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tulis ucapan & doa..."
                   className="w-full text-xs p-2.5 rounded-lg border bg-white text-slate-800"

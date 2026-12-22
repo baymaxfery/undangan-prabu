@@ -16,7 +16,7 @@ export const sample: Omit<InvitationConfig,'theme'> = {
     groomParents: 'Putra dari Bpk. Hendra & Ibu Dewi',
     brideName: 'Sinta Maharani',
     brideParents: 'Putri dari Bpk. Santoso & Ibu Rina',
-    eventDate: '2026-12-20T09:00',
+    eventDate: '',
     eventLocation: 'Masjid Agung Al-Azhar, Jakarta',
     showResepsi: true,
     resepsiTime: '11:00 - 14:00 WIB',
@@ -40,3 +40,10 @@ export const sample: Omit<InvitationConfig,'theme'> = {
     bankNo: '',
     bankOwner: '',
 };
+
+// Sunday at least twelve weeks from today, using the Jakarta calendar.
+export function nextDemoDate(now = Date.now()) {
+  const day = new Date(now + 7 * 3600000);
+  day.setUTCDate(day.getUTCDate()+84+(7-day.getUTCDay())%7);
+  return day.toISOString().slice(0,10)+'T09:00';
+}
