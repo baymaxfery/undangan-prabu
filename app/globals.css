@@ -123,27 +123,6 @@
   background-blend-mode: soft-light;
   color:#ffe7ad;
 }
-.royal-gates {
-  position:fixed;
-  inset:0;
-  margin:auto;
-  max-width:448px;
-  z-index:45;
-  pointer-events:none;
-  display:none;
-  overflow:hidden;
-}
-.royal-gates > div {
-  flex:1;
-  background: url(/kayon.svg) center/88% auto no-repeat,
-    radial-gradient(ellipse,#70331e,#2b100b);
-  border:4px double #bd8d50;
-  animation: open-gate 1.25s .12s cubic-bezier(.65,0,.24,1) both;
-}
-.royal-gates > div:last-child { --direction: 1 }
-@keyframes open-gate {
-  to { transform:translateX(calc(102% * var(--direction,-1))) }
-}
 .prabu-royal .portrait { padding-top: 10px; min-height:0 }
 .prabu-royal .portrait img { margin-bottom:12px }
 .prabu-royal .couple .text-xl {
@@ -168,7 +147,6 @@
 .prabu-royal .album img:first-child {grid-column:1/-1; height:14rem}
 .prabu-royal .album img:last-child:nth-child(even) {grid-column:1/-1}
 @media (prefers-reduced-motion: no-preference) {
-  .royal-gates {display:flex}
   @supports (animation-timeline:view()) {
     .prabu-royal .story-line::before {
       animation: draw-line linear both;

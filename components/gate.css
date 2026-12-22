@@ -1,0 +1,47 @@
+.invitation-gate {display:none}
+.flowers-royal .invitation-gate {--sprig:url(/kayon.svg)}
+.flowers-musi .invitation-gate {--deep:#640d20;--metal:#ffdc87}
+.flowers-batak .invitation-gate {--metal:#ffd18d;--weave:repeating-linear-gradient(45deg,#cb433522 0 4px,transparent 4px 9px)}
+.flowers-sunda .invitation-gate {--metal:#ffebd5}
+.flowers-sage .invitation-gate {--metal:#e2ebce}
+.flowers-rose .invitation-gate {--metal:#ffd7bc}
+@media(prefers-reduced-motion:no-preference){
+ .invitation-gate {
+   position:fixed;inset:0;margin:auto;max-width:448px;overflow:hidden;
+   z-index:48;display:flex;pointer-events:none;perspective:920px;
+   color:var(--metal,#efd194);animation:gate-clear 2.35s both
+ }
+ .gate-wing {
+   position:relative;width:50%;height:100%;transform-origin:left center;
+   background:linear-gradient(90deg,#0007,transparent 12%,#fff1 55%,transparent 90%,#0006),var(--deep);
+   border:4px double currentColor;box-shadow:0 0 24px #140702aa,inset 0 0 28px #11050080;
+   animation:gate-swing 2s .35s cubic-bezier(.53,.06,.19,1) both
+ }
+ .gate-wing:last-child {transform-origin:right center;--angle:102deg}
+ .gate-wing::before {
+   content:"";position:absolute;inset:0;background:var(--weave,url(/kawung.svg));opacity:.24
+ }
+ .gate-frame {
+   display:flex;align-items:center;justify-content:space-between;flex-direction:column;
+   position:absolute;inset:3% 8%;border:1px solid;outline:3px double;outline-offset:5px;
+   background:radial-gradient(ellipse,#ffde9633,transparent 68%),var(--deep);
+   box-shadow:inset 0 0 22px #10010177,0 0 0 8px #11070744
+ }
+ .gate-filigree {width:100%;height:31%;flex:none;filter:drop-shadow(0 2px 2px #1008)}
+ .gate-filigree:last-child {rotate:180deg}
+ .gate-motif {width:80%;height:38%;background:var(--sprig) center/contain no-repeat;filter:drop-shadow(1px 4px 4px #12090199)}
+ .gate-wing:last-child .gate-motif {scale:-1 1}
+ .gate-handle {
+   position:absolute;right:3%;top:49%;width:15%;aspect-ratio:1;border-radius:50%;
+   background:radial-gradient(circle at 36% 26%,#ffffe1,#d49842 40%,#714616 73%);
+   border:2px solid;box-shadow:1px 4px 7px #170500ba
+ }
+ .gate-wing:last-child .gate-handle {right:auto;left:3%}
+ .gate-handle::after {content:"";position:absolute;inset:47% -12% -68%;border:4px ridge #eac17b;border-radius:50%;box-shadow:0 4px 5px #18070088}
+}
+@keyframes gate-swing {
+  0% {transform:rotateY(0)}
+  65% {opacity:1}
+  100% {transform:rotateY(var(--angle,-102deg));opacity:0}
+}
+@keyframes gate-clear {0%,98% {visibility:visible}100% {visibility:hidden}}

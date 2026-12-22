@@ -46,7 +46,6 @@ export default function RoyalScene({ names, date, font }: {
 }) {
   return (
     <section className="royal-scene">
-      <div className="royal-gates" aria-hidden="true"><div /><div /></div>
       <div className="royal-stage">
         <div className="pendopo">
           <div className="lanterns">

@@ -8,6 +8,7 @@ import './musi.css';
 import './themes.css';
 import './flora.css';
 import AdatMotion from './AdatMotion';
+import InvitationGate from './InvitationGate';
 import { DEFAULT_PHOTO } from '@/lib/sample';
 import RoyalChapters, { RoyalFarewell } from './RoyalChapters';
 import { RoyalAtmosphere } from './RoyalScene';
@@ -75,7 +76,7 @@ export default function InvitationTemplate({
   initialRsvps,
   preview,
 }: {
-  preview?: { opened: boolean; open: () => void };
+  preview?: { skipGate?: boolean; opened: boolean; open: () => void };
   invitationId: string;
   config: InvitationConfig;
   guestName: string;
@@ -287,6 +288,7 @@ export default function InvitationTemplate({
         )}
 
         {isOpened && <div className="invitation-body">
+        {!preview?.skipGate && <InvitationGate/>}
         <section className="garden-entry">
           {photoTheme && <Image alt="" unoptimized fill src={config.coverPhoto || DEFAULT_PHOTO} className="entry-photo" />}
           <RoyalAtmosphere/><AdatMotion theme={config.theme}/>

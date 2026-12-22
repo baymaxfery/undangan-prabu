@@ -421,7 +421,7 @@ function Studio() {
   if(!ready) return <p className="p-8">{status} <Link href="/dashboard">Dashboard</Link></p>;
   const preview = <InvitationTemplate
     key={showCoverPreview?'cover':'inside'}
-    preview={{opened:!showCoverPreview,open:()=>setShowCoverPreview(false)}}
+    preview={{skipGate:!full && step!==0 && step!==6,opened:!showCoverPreview,open:()=>setShowCoverPreview(false)}}
     invitationId="" initialRsvps={[]} guestName={guestNamePreview}
     config={{...config,coverPhoto:photoPreview,galleryPhotos:galleryItems.map(item=>item.url)}}/>;
   const toggle=<button onClick={()=>setShowCoverPreview(!showCoverPreview)}>{showCoverPreview?'Lihat isi':'Lihat sampul'}</button>;
