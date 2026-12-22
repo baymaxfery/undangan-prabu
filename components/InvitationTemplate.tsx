@@ -5,6 +5,7 @@ import { getSupabase } from '@/lib/supabase';
 import Image from 'next/image';
 import MapLink from './MapLink';
 import './joglo.css';
+import './musi.css';
 import { DEFAULT_PHOTO } from '@/lib/sample';
 import RoyalChapters, { RoyalFarewell } from './RoyalChapters';
 import RoyalScene, { RoyalAtmosphere } from './RoyalScene';
@@ -24,6 +25,8 @@ export interface InvitationConfig {
   resepsiLocation: string;
   quote: string;
   coverPhoto: string;
+  groomPhoto?: string;
+  bridePhoto?: string;
   sharePhotoUrl?: string;
   showGallery?: boolean;
   galleryPhotos?: string[];
@@ -56,6 +59,7 @@ export const THEMES = {
   rose: { bg: '#fff5f6', text: '#4a2c35', card: '#ffffff', border: '#f7dce1', accent: '#d46a7e' },
   dark: { bg: '#141417', text: '#f3f4f6', card: '#1f1f24', border: '#32323a', accent: '#d4af37' },
   joglo: { bg: '#fff4df', text: '#253e30', card: '#fffaf1', border: '#c59864', accent: '#772536' },
+  musi: { bg:'#fff3dd', text:'#572025', card:'#fffaf0', border:'#c18a53', accent:'#8c1528' },
   garden: { bg: '#f4f8f2', text: '#243b29', card: '#ffffff', border: '#d2e3cb', accent: '#4a7c59' },
 };
 
@@ -74,7 +78,8 @@ export default function InvitationTemplate({
 }) {
   const [opened, setIsOpened] = useState(false);
   const isOpened = preview?.opened ?? opened;
-  const joglo = config.theme === 'joglo';
+  const musi = config.theme === 'musi';
+  const joglo = musi || config.theme === 'joglo';
   const royal = joglo || config.theme === 'royal';
   const [isPlaying, setIsPlaying] = useState(false);
   const [ticket,setTicket]=useState('');
@@ -210,7 +215,7 @@ export default function InvitationTemplate({
     : '';
 
   return (
-    <div className={`flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'} ${joglo ? 'prabu-royal joglo' : royal ? 'prabu-royal' : 'bg-slate-200'}`}>
+    <div className={`flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'} ${musi ? 'prabu-royal joglo musi' : joglo ? 'prabu-royal joglo' : royal ? 'prabu-royal' : 'bg-slate-200'}`}>
       {!preview && config.musicMode === 'custom' && config.musicUrl && (
         <audio ref={audioRef} src={config.musicUrl} loop />
       )}

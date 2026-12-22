@@ -10,7 +10,7 @@ import './studio.css';
 import { useState, useRef, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { nextDemoDate, sample, DEFAULT_PHOTO, DEFAULT_GALLERY } from '@/lib/sample';
-import { account, getSupabase } from '@/lib/supabase';
+import { account } from '@/lib/supabase';
 import InvitationTemplate, { THEMES } from '@/components/InvitationTemplate';
 import type { InvitationConfig } from '@/components/InvitationTemplate';
 
@@ -26,7 +26,10 @@ import SignIn from '@/components/SignIn';
 const tabs = ['design','couple','gallery','extras'] as const;
 const labels = ['Desain','Acara','Album','Pelengkap'];
 const titles = ['Tema & sampul','Mempelai & acara','Album & cerita','Musik, tamu & hadiah'];
+type Portrait = 'groomPhoto' | 'bridePhoto';
+type Portraits = Partial<Record<Portrait, File>>;
 type Draft = {
+  portraits?: Portraits;
   config: InvitationConfig;
   slug:string;
   guestNamePreview:string;
@@ -61,7 +64,7 @@ function Studio() {
   const [theme] = useState(useSearchParams().get('theme'));
   const [ready,setReady]=useState(false);
   const [status,setStatus]=useState('Memuat draf…');
-  const [crop,setCrop]=useState<{file:File;index?:number}|null>(null);
+  const [crop,setCrop]=useState<{file:File;index?:number;portrait?:Portrait}|null>(null);
   const [full,setFull]=useState(false);
   const screen=useRef<HTMLDialogElement>(null);
 
@@ -71,6 +74,7 @@ function Studio() {
   const [guestNamePreview, setGuestNamePreview] = useState('Bpk. Budi Santoso & Partner');
   const [showCoverPreview, setShowCoverPreview] = useState(true);
 
+  const [portraits,setPortraits]=useState<Portraits>({});
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState(DEFAULT_PHOTO);
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(
@@ -100,27 +104,38 @@ function Studio() {
       const callback=location.hash.includes('access_token=');
       const {data:{session}}=await account().auth.getSession();
       const uid=session?.user.id||'';
+      if(!uid || (await account().auth.getUser()).data.user?.id!==uid){
+        if(alive)askLogin(true);
+        return;
+      }
       const back=callback&&uid?localStorage.getItem('prabu-return'):null;
+      if(back?.startsWith('start:')){
+        localStorage.removeItem('prabu-return');
+        const choice=back.slice(6);
+        if(Object.hasOwn(THEMES,choice)){
+          location.replace('/editor?theme='+encodeURIComponent(choice));
+          return;
+        }
+      }
       if(back?.startsWith('edit:')){
         localStorage.removeItem('prabu-return');
         location.replace('/editor?edit='+encodeURIComponent(back.slice(5)));
         return;
       }
-      const prefix='prabu8:'+(uid||'visitor')+':';
+      const prefix='prabu8:'+uid+':';
       const last=prefix+'last';
-      const requested=back||params.get('draft')||(!params.has('new')&&localStorage.getItem(last));
+      const requested=(back?.startsWith('start:')?null:back)||params.get('draft')||(!params.has('new')&&localStorage.getItem(last));
       const id=requested && /^[a-f0-9-]{36}$/.test(requested)?requested:crypto.randomUUID();
       const key=prefix+(edit?'edit:'+edit:'new:'+id);
       let base:InvitationConfig={...sample,eventDate:nextDemoDate(),theme:'sage'};
       if(edit){
-        if(!uid){if(alive)askLogin(true);return}
         const {data}=await account().from('invitations').select('config').eq('owner_id',uid).eq('slug',edit).single();
         if(!data)throw Error();
         base={...base,...data.config};
       }
       let d=await get<Draft>(key);
       if(!alive)return;
-      if(back&&!edit){
+      if(back&&!edit&&!back.startsWith('start:')){
         const source='prabu8:visitor:new:'+id;
         const old=await get<Draft>(source);
         if(old&&!d){
@@ -137,6 +152,11 @@ function Studio() {
       }
       const c=d?{...d.config,...(edit?{showGift:base.showGift,bankName:base.bankName,bankNo:base.bankNo,bankOwner:base.bankOwner}:{})}:base;
       if(!edit&&theme&&Object.hasOwn(THEMES,theme))c.theme=theme as InvitationConfig['theme'];
+      setPortraits(d?.portraits||{});
+      for(const field of ['groomPhoto','bridePhoto'] as const){
+        const file=d?.portraits?.[field];
+        if(file)c[field]=URL.createObjectURL(file);
+      }
       baseline(base);
       setOwner(uid);
       setId(id);
@@ -162,14 +182,14 @@ function Studio() {
     if(!ready||createdSlug||!draftKey||(edit&&!dirty))return;
     let alive=true;
     pending.current=true;
-    const draft:Draft={slug,guestNamePreview,photoFile,galleryItems,musicFile,
+    const draft:Draft={portraits,slug,guestNamePreview,photoFile,galleryItems,musicFile,
       config:{...config,showGift:false,bankName:'',bankNo:'',bankOwner:''}};
     set(draftKey,draft).then(()=>{if(alive){
       pending.current=false;
       setStatus(edit?'Draf lokal tersimpan · belum diterbitkan':'Draf tersimpan di perangkat ini')
     }}).catch(()=>{if(alive)setStatus('Draf gagal disimpan')});
     return ()=>{alive=false};
-  },[draftKey,dirty,edit,ready,createdSlug,slug,guestNamePreview,photoFile,galleryItems,musicFile,config]);
+  },[draftKey,dirty,edit,ready,createdSlug,slug,guestNamePreview,photoFile,galleryItems,musicFile,config,portraits]);
 
   useEffect(()=>{
     if(!ready||createdSlug)return;
@@ -186,8 +206,8 @@ function Studio() {
     window.addEventListener('beforeunload',warn);
     document.addEventListener('click',leave,true);
     const {data:{subscription}}=account().auth.onAuthStateChange((event,s)=>{
-      if(event==='INITIAL_SESSION')return;
-      if(owner&&owner!==s?.user.id){setReady(false);setStatus('Akun berubah. Silakan buka ulang editor.')}
+      if(event==="INITIAL_SESSION" && s?.user.id===owner)return;
+      if(owner&&owner!==s?.user.id){setReady(false);askLogin(!s);setStatus('Akun berubah. Silakan buka ulang editor.')}
       if(!owner&&s){
         setReady(false);
         login.current?.close();
@@ -197,10 +217,19 @@ function Studio() {
     return ()=>{subscription.unsubscribe();window.removeEventListener('beforeunload',warn);document.removeEventListener('click',leave,true)};
   },[dirty,ready,createdSlug,config.showGift,owner,draftId]);
 
+  function changePortrait(field:Portrait,file?:File,url?:string){
+    const old=config[field];
+    if(old?.startsWith('blob:')) URL.revokeObjectURL(old);
+    setPortraits(prev=>({...prev,[field]:file}));
+    updateField(field,url);
+  }
+
   function applyCrop(file?:File){
     if(file && crop){
       const url=URL.createObjectURL(file);
-      if(crop.index===undefined){
+      if(crop.portrait){
+        changePortrait(crop.portrait,file,url);
+      }else if(crop.index===undefined){
         if(photoFile) URL.revokeObjectURL(photoPreview);
         setPhotoFile(file);
         setPhotoPreview(url);
@@ -238,7 +267,7 @@ function Studio() {
   }
 
   async function uploadToSupabase(file: File, prefix: string): Promise<string> {
-    const supabase = getSupabase();
+    const supabase = account();
     const ext = file.name.split('.').pop() || 'bin';
     const fileName = `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
     const { error } = await supabase.storage.from('media').upload(fileName, file);
@@ -271,6 +300,11 @@ function Studio() {
       if(owner!==session.user.id){
         alert('Sesi telah berubah. Lanjutkan di tab yang terbuka setelah login.');
         return;
+      }
+      const profilePhotos:Partial<Record<Portrait,string>>={};
+      for(const field of ['groomPhoto','bridePhoto'] as const){
+        const file=portraits[field];
+        if(file)profilePhotos[field]=await uploadToSupabase(file,'cover');
       }
       let sharePhotoUrl = config.sharePhotoUrl;
       let finalPhotoUrl = config.coverPhoto;
@@ -308,6 +342,7 @@ function Studio() {
           config: {
             ...config,
             ...(!config.showGift && { bankName: '', bankNo: '', bankOwner: '' }),
+            ...profilePhotos,
             coverPhoto: finalPhotoUrl,
             sharePhotoUrl,
             galleryPhotos: finalGalleryUrls,
@@ -334,7 +369,7 @@ function Studio() {
     'Halo Admin UndanganPrabu, saya sedang mencoba membuat undangan website.'
   )}`;
 
-  if(loginNeeded)return <main className="studio"><section className="login-box"><h2>Edit undangan</h2><SignIn draft={'edit:'+edit}/><Link href="/dashboard">Dashboard</Link></section></main>;
+  if(loginNeeded)return <main className="studio grid place-items-center"><section className="login-box"><h2>Masuk ke studio</h2><SignIn draft={edit?'edit:'+edit:'start:'+(theme||'')}/><Link className="block mt-5 underline" href="/">Kembali ke beranda</Link></section></main>;
   if(!ready) return <p className="p-8">{status} <Link href="/dashboard">Dashboard</Link></p>;
   const preview = <InvitationTemplate
     key={showCoverPreview?'cover':'inside'}
@@ -381,12 +416,12 @@ function Studio() {
             {activeTab === 'design' && (
               <div className="space-y-5">
                 <div>
-                  <div className="chooser">{keys.map((key,i)=>(
+                  <div className="chooser">{keys.map(key=>(
                     <button key={key} aria-pressed={config.theme===key} onClick={()=>updateField('theme',key)}>
                       <span style={{backgroundColor:THEMES[key].bg,color:THEMES[key].text}}>
-                        {key==='royal'||key==='joglo'? <Image src={key==='royal'?'/pendopo.webp':'/joglo.webp'} alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
+                        {key==='royal'||key==='joglo'||key==='musi'? <Image src={key==='musi'?'/musi.jpg':key==='royal'?'/pendopo.webp':'/joglo.webp'} alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
                       </span>
-                      {['Royal Javanese','Minimalist Sage','Classic Gold','Romantic Rose','Luxury Dark','Garden','Taman Joglo'][i]}
+                      {({royal:'Royal Javanese',sage:'Minimalist Sage',gold:'Classic Gold',rose:'Romantic Rose',dark:'Luxury Dark',garden:'Garden',joglo:'Taman Joglo',musi:'Senja Musi'})[key]}
                     </button>))}
                   </div>
                 </div>
@@ -417,6 +452,7 @@ function Studio() {
 
                 <div>
                   <label className="text-xs font-semibold text-slate-500">Foto sampul</label>
+                  {config.theme==="musi" && <p className="text-xs mt-1">Foto bersama tampil setelah undangan dibuka. Potret di bawah ini opsional dan akan menggantikan ilustrasi masing-masing mempelai.</p>}
                   <input
                     type="file"
                     accept="image/*"
@@ -425,6 +461,17 @@ function Studio() {
                   />
                 </div>
 
+                {config.theme==='musi' && (['groomPhoto','bridePhoto'] as const).map(field=>
+                  <div key={field}>
+                    <label className="block text-sm">Foto mempelai {field==='groomPhoto'?'pria':'wanita'}
+                      <input type="file" accept="image/*" className="block w-full mt-1 text-xs border border-dashed rounded-xl p-3"
+                        onChange={e=>{const file=e.target.files?.[0];if(file)setCrop({file,portrait:field});e.target.value=''}}/>
+                    </label>
+                    {config[field]&&<div className="flex items-center gap-3 mt-2">
+                      <Image unoptimized src={config[field]} width={56} height={70} alt="Potret mempelai"/>
+                      <button type="button" className="underline" onClick={()=>changePortrait(field)}>Hapus foto</button>
+                    </div>}
+                  </div>)}
                 {photoFile && <button className="text-sm underline" onClick={()=>setCrop({file:photoFile})}>Potong lagi · {photoFile.name}</button>}
                 <div>
                   <label className="text-xs font-semibold text-slate-500">Kutipan / Doa Pembuka</label>

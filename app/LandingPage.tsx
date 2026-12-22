@@ -10,6 +10,7 @@ import './home.css';
 
 type Theme = InvitationConfig['theme'];
 const collection: {id:Theme; name:string; art:string; group:string}[] = [
+  {id:'musi',name:'Senja Musi',art:'/musi.jpg',group:'Tradisional'},
   {id:'royal',name:'Royal Javanese',art:'/pendopo.webp',group:'Tradisional'},
   {id:'joglo',name:'Taman Joglo',art:'/joglo.webp',group:'Tradisional'},
   {id:'sage',name:'Minimalist Sage',art:DEFAULT_GALLERY[2],group:'Natural'},
@@ -61,7 +62,6 @@ export default function LandingPage(){
       </nav>
       <div className="home-tools">
         <HomeAccount closeNav={()=>setMenu(false)}/>
-        <Link className="pill" aria-label="Buat Undangan" href="/editor">Buat<em> Undangan</em><span><Arrow/></span></Link>
       </div>
       <button className="toggle" aria-label="Menu" aria-expanded={menu} aria-controls="menu-prabu" onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button>
     </div></header>
@@ -111,7 +111,7 @@ export default function LandingPage(){
         <div><small>Cara kerja</small><h2>Dari cerita ke <em>undangan</em></h2>
           {[
             ['Pilih tema','Buka demo dan lihat undangan dari sisi tamu.'],
-            ['Isi detail acara','Tambahkan foto, cerita, musik, jadwal akad, dan resepsi. Aktifkan RSVP atau amplop digital sesuai kebutuhan.'],
+            ['Masuk dan isi detail acara','Tambahkan foto, cerita, musik, jadwal akad, dan resepsi. Aktifkan RSVP atau amplop digital sesuai kebutuhan.'],
             ['Bagikan tautan','Periksa pratinjau, terbitkan, lalu kirim tautan pribadi ke setiap tamu.']
           ].map(([title,desc],i)=><article key={title}><b>0{i+1}</b><div><h3>{title}</h3><p>{desc}</p></div></article>)}
         </div>
@@ -119,7 +119,6 @@ export default function LandingPage(){
       <div className="wrap info">
         <section id="harga"><small>Harga</small><h2>Gratis <em>selama uji coba</em></h2>
           <p>Semua tema, album foto, musik, RSVP, dan tautan untuk tamu tanpa batas sudah termasuk.</p>
-          <Link className="pill" href="/editor">Buat Undangan <span><Arrow/></span></Link>
         </section>
         <section id="faq"><small>FAQ</small><h2>Sering <em>ditanyakan</em></h2>
           {questions.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}

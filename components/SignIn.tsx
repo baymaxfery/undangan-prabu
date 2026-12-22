@@ -53,7 +53,7 @@ export default function SignIn({ draft }: { draft?: string }) {
       }}
     >
       <p>
-        {draft?.startsWith("edit:")
+        {draft?.startsWith("start:") ? "Masuk atau daftar untuk membuka editor dan mengunggah foto." : draft?.startsWith("edit:")
           ? "Masuk dengan akun pemilik untuk melanjutkan."
           : draft
             ? "Masuk untuk menerbitkan. Draf akan dibuka kembali di browser ini. Data rekening perlu diisi ulang."

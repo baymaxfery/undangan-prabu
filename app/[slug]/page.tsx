@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     dateStyle: 'full', timeZone: 'UTC',
   });
   const description = [day, 'Kami mengundang Anda untuk hadir dan memberikan doa restu di hari bahagia kami.'].filter(Boolean).join(' · ');
-  const fallback = site + (cfg.theme === 'joglo' ? '/taman.jpg' : '/undangan.jpg');
+  const fallback = site + (cfg.theme === 'musi' ? '/musi.jpg' : cfg.theme === 'joglo' ? '/taman.jpg' : '/undangan.jpg');
   const image = cfg.coverPhoto && cfg.coverPhoto !== DEFAULT_PHOTO
     ? publicPhoto(cfg.sharePhotoUrl) ?? publicPhoto(cfg.coverPhoto) ?? fallback
     : fallback;

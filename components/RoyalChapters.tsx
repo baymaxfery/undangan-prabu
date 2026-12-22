@@ -31,9 +31,9 @@ export default function RoyalChapters({config:c,date,countdown}: {
   return <div className="bab">
     <section className="pengantin">
       <small>Kedua mempelai</small>
-      <div><h3>{c.groomName}</h3><p>{c.groomParents}</p></div>
+      <div>{c.theme==="musi" && <Image className={c.groomPhoto?"custom":"groom"} unoptimized src={c.groomPhoto||"/musi-pair.webp"} width={360} height={450} alt={c.groomName}/>}<h3>{c.groomName}</h3><p>{c.groomParents}</p></div>
       <em>&amp;</em>
-      <div><h3>{c.brideName}</h3><p>{c.brideParents}</p></div>
+      <div>{c.theme==="musi" && <Image className={c.bridePhoto?"custom":"bride"} unoptimized src={c.bridePhoto||"/musi-pair.webp"} width={360} height={450} alt={c.brideName}/>}<h3>{c.brideName}</h3><p>{c.brideParents}</p></div>
     </section>
     <section className="janji">
       {c.quote && <blockquote>{c.quote}</blockquote>}
