@@ -502,7 +502,7 @@ function Studio() {
           {activeTab==='photos' && <div className='space-y-5'>
                 <div>
                   <label className="text-xs font-semibold text-slate-500">Foto sampul</label>
-                  {['batak','sunda','royal','musi','joglo'].includes(config.theme) && <p className="text-xs mt-1">Foto bersama tampil setelah undangan dibuka. Tambahkan potret pribadi untuk masing-masing mempelai jika diinginkan.</p>}
+                  <p className="text-xs mt-1">Foto bersama tampil setelah undangan dibuka. Tambahkan potret pribadi untuk masing-masing mempelai jika diinginkan.</p>
                   <input
                     type="file"
                     accept="image/*"
@@ -512,7 +512,7 @@ function Studio() {
                   />
                 </div>
 
-                {['batak','sunda','royal','musi','joglo'].includes(config.theme) && (['groomPhoto','bridePhoto'] as const).map(field=>
+                {(['groomPhoto','bridePhoto'] as const).map(field=>
                   <div key={field}>
                     <label className="block text-sm">Foto mempelai {field==='groomPhoto'?'pria':'wanita'}
                       <input type="file" accept="image/*" className="block w-full mt-1 text-xs border border-dashed rounded-xl p-3"

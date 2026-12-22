@@ -1,0 +1,34 @@
+/* The chapter layout is shared. Artwork and palettes belong to each theme. */
+.shared {--scene:url(/kawung.svg);--ink:#305949;--deep:#193e33}
+.flowers-musi {--scene:url(/musi.jpg);--ink:#761329;--deep:#630e20}
+.flowers-batak {--scene:url(/batak.jpg);--ink:#811729;--deep:#43141b}
+.flowers-sunda {--scene:url(/sunda.jpg)}
+.flowers-royal {--scene:url(/pendopo.webp);--ink:#713221;--deep:#321b12}
+.flowers-joglo {--scene:url(/joglo.webp);--ink:#772536;--deep:#17382d}
+.flowers-rose {--ink:#933950;--deep:#562033}
+.flowers-garden {--ink:#386038;--deep:#24412c}
+.flowers-gold {--ink:#75511b;--deep:#473116}
+.flowers-dark {--ink:#553757;--deep:#1c1523}
+.flowers-sage {--ink:#3e5848;--deep:#354c40}
+.shared .pengantin h3,.shared .kisah h3,.shared .cover-panel h1 {color:var(--ink)}
+.shared.joglo.prabu-royal .cover-panel h1 {color:var(--ink)}
+.shared .initial {
+ display:grid;place-items:center;margin:20px auto;width:62%;aspect-ratio:4/5;
+ border-radius:130px 130px 25px 25px;border:4px solid #fff2d8;outline:1px solid #b18351;
+ box-shadow:0 12px 24px #30160733;background:linear-gradient(#ffffff1a,transparent),url(/kawung.svg),var(--deep);
+ color:#ffe6af;font:clamp(68px,20vw,104px)/1 var(--script),serif
+}
+.shared .entry-photo {object-fit:cover;mask-image:linear-gradient(black 40%,transparent 81%)}
+.shared .garden-entry:has(.entry-photo)::before {background:var(--deep)}
+.shared.joglo .cover-panel:has(>img) .relative.mt-12,
+.flowers-royal.shared .cover-panel .relative.mt-12 {background:#fff7e9ed;padding:20px 12px 14px;border-radius:60px 60px 8px 8px}
+.flowers-royal.shared .garland {display:block}
+.flowers-royal .royal-air::before,.flowers-royal .royal-air::after,
+.flowers-royal.joglo :is(.pengantin,.janji)::before,.flowers-royal.joglo :is(.pengantin,.janji)::after {content:none}
+.shared:is(.flowers-batak,.flowers-sunda) .cover-panel::before {background-size:100% 100%}
+.shared.joglo:is(.flowers-batak,.flowers-sunda) .cover-panel {padding:12% 8% 6%;gap:265px}
+.shared:is(.flowers-batak,.flowers-sunda) .cover-date {display:table;padding:2px 12px;background:#fff9eced;border-radius:20px}
+.flowers-sunda .adat-motion>span:nth-child(even){background:linear-gradient(120deg,#fff1e2,#ba78a4)}
+.flowers-batak .adat-motion>span:nth-child(odd){border-radius:1px;box-shadow:0 0 8px #ffe4a6}
+.shared .royal-inside :is(input,textarea,select) {color:var(--ink)}
+.shared:is(.flowers-dark,.flowers-gold,.flowers-rose) :is(.cover-panel,.rsvp-card) button {background-color:var(--ink)!important}

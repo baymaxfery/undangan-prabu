@@ -3,15 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import Image from 'next/image';
-import MapLink from './MapLink';
 import './joglo.css';
 import './musi.css';
-import './regional.css';
+import './themes.css';
 import './flora.css';
 import AdatMotion from './AdatMotion';
 import { DEFAULT_PHOTO } from '@/lib/sample';
 import RoyalChapters, { RoyalFarewell } from './RoyalChapters';
-import RoyalScene, { RoyalAtmosphere } from './RoyalScene';
+import { RoyalAtmosphere } from './RoyalScene';
 import FloatingLeaves from '@/components/FloatingLeaves';
 
 export interface InvitationConfig {
@@ -84,10 +83,7 @@ export default function InvitationTemplate({
 }) {
   const [opened, setIsOpened] = useState(false);
   const isOpened = preview?.opened ?? opened;
-  const musi = config.theme === 'musi';
-  const regional = config.theme==='batak'||config.theme==='sunda';
-  const joglo = regional || musi || config.theme === 'joglo';
-  const royal = joglo || config.theme === 'royal';
+  const photoTheme = ['garden','dark','rose','gold','sage'].includes(config.theme);
   const [isPlaying, setIsPlaying] = useState(false);
   const [ticket,setTicket]=useState('');
   const [notice,setNotice]=useState('');
@@ -109,7 +105,6 @@ export default function InvitationTemplate({
   const t = THEMES[config.theme] || THEMES.sage;
   const coupleShort = `${config.groomName.split(' ')[0]} & ${config.brideName.split(' ')[0]}`;
   const showMusic = config.showMusic ?? true;
-  const galleryPhotos = config.galleryPhotos ?? [];
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -222,7 +217,7 @@ export default function InvitationTemplate({
     : '';
 
   return (
-    <div className={`flowers-${config.theme} flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'} ${regional ? 'prabu-royal joglo regional '+config.theme : musi ? 'prabu-royal joglo musi' : joglo ? 'prabu-royal joglo' : royal ? 'prabu-royal' : 'bg-slate-200'}`}>
+    <div className={`flowers-${config.theme} prabu-royal joglo shared flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'}`}>
       {!preview && config.musicMode === 'custom' && config.musicUrl && (
         <audio ref={audioRef} src={config.musicUrl} loop />
       )}
@@ -236,21 +231,18 @@ export default function InvitationTemplate({
         {!isOpened && (
           <div className="fixed inset-0 z-50 flex justify-center bg-black/80 overflow-auto">
             <div className="cover-panel w-full max-w-md relative flex flex-col justify-between items-center text-center px-6 py-8 text-white min-h-full h-fit">
-              {royal && <><RoyalAtmosphere /><AdatMotion theme={config.theme} /></>}
-              {!royal && <Image fill unoptimized loading="eager"
-                src={config.coverPhoto}
+              {photoTheme && <Image fill unoptimized loading="eager"
+                src={config.coverPhoto || DEFAULT_PHOTO}
                 alt="Cover"
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover brightness-50"
               />}
-              {!royal && <div className="absolute inset-0 bg-black/60" />}
-              {!royal && <span aria-hidden="true" className="flora-frame" />}
+              <RoyalAtmosphere /><AdatMotion theme={config.theme} />
               <div className="relative z-10 mt-12 w-full">
-                {royal && !joglo && <Image width={200} height={250} className="kayon w-auto" src="/kayon.svg" alt="" />}
                 <p className="text-xs uppercase tracking-[0.25em] opacity-85 mb-2">
                   Undangan Pernikahan
                 </p>
                 <h1 className={`${config.font} text-5xl`}>{coupleShort}</h1>
-                {royal && <p className="cover-date">{formattedDate}</p>}
+                <p className="cover-date">{formattedDate}</p>
               </div>
 
               <div className="relative z-10 w-full my-6 space-y-4">
@@ -295,123 +287,22 @@ export default function InvitationTemplate({
         )}
 
         {isOpened && <div className="invitation-body">
-        {joglo && <section className="garden-entry">
+        <section className="garden-entry">
+          {photoTheme && <Image alt="" unoptimized fill src={config.coverPhoto || DEFAULT_PHOTO} className="entry-photo" />}
           <RoyalAtmosphere/><AdatMotion theme={config.theme}/>
           <div><p>Hari Pernikahan</p><h2 className={config.font}>{coupleShort}</h2><span>{formattedDate}</span></div>
-        </section>}
-        {royal && !joglo && <RoyalScene names={coupleShort} date={formattedDate} font={config.font} />}
-        <div hidden={joglo && config.coverPhoto === DEFAULT_PHOTO} className="portrait relative min-h-96 flex flex-col justify-end p-8 text-center text-white">
+        </section>
+        <div hidden={!config.coverPhoto || config.coverPhoto === DEFAULT_PHOTO} className="portrait relative min-h-96 flex flex-col justify-end p-8 text-center text-white">
           <Image unoptimized width={800} height={1000}
-            src={config.coverPhoto}
+            src={config.coverPhoto || DEFAULT_PHOTO}
             alt="Mempelai"
             className="absolute inset-0 w-full h-full object-cover"
           />
-          {!royal && <>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-          <span aria-hidden="true" className="flora-frame" />
-          <div className="relative z-10">
-            <p className="text-xs uppercase tracking-[0.25em] opacity-90 mb-1">The Wedding Of</p>
-            <h2 className={`${config.font} text-5xl leading-tight`}>{coupleShort}</h2>
-            <p className="text-xs mt-2 opacity-90">{formattedDate}</p>
-          </div>
-          </>}
         </div>
 
         {/* Isi Undangan */}
-        <div className={royal ? 'royal-inside text-center' : 'p-6 space-y-6 text-center'}>
-          {royal ? <RoyalChapters config={config} date={formattedDate} countdown={countdown}/> : <>
-          <p className="text-xs italic leading-relaxed opacity-80">{config.quote}</p>
-
-          {/* Countdown */}
-          <div
-            className="rounded-2xl p-5 border shadow-sm"
-            style={{ backgroundColor: t.card, borderColor: t.border }}
-          >
-            <p className="text-[11px] uppercase tracking-widest font-semibold opacity-70 mb-3">
-              Menuju Hari Bahagia
-            </p>
-            <div className="grid grid-cols-4 gap-2">
-              <div><div className="text-xl font-bold">{countdown.d}</div><div className="text-[11px] opacity-70">Hari</div></div>
-              <div><div className="text-xl font-bold">{countdown.h}</div><div className="text-[11px] opacity-70">Jam</div></div>
-              <div><div className="text-xl font-bold">{countdown.m}</div><div className="text-[11px] opacity-70">Menit</div></div>
-              <div><div className="text-xl font-bold">{countdown.s}</div><div className="text-[11px] opacity-70">Detik</div></div>
-            </div>
-          </div>
-
-          {/* Mempelai */}
-          <div className="couple space-y-4 py-2">
-            <div>
-              <div className="text-xl font-bold">{config.groomName}</div>
-              <div className="text-xs opacity-70">{config.groomParents}</div>
-            </div>
-            <div className="text-lg font-serif-elegant italic opacity-60">&</div>
-            <div>
-              <div className="text-xl font-bold">{config.brideName}</div>
-              <div className="text-xs opacity-70">{config.brideParents}</div>
-            </div>
-          </div>
-
-          {/* Acara */}
-          <div
-            className="event-card rounded-2xl p-5 border shadow-sm space-y-4"
-            style={{ backgroundColor: t.card, borderColor: t.border }}
-          >
-            <div>
-              <p className="text-xs uppercase tracking-widest font-bold opacity-70">Akad / Pemberkatan</p>
-              <p className="text-sm font-semibold mt-1">{formattedDate}</p>
-              <p className="text-xs opacity-80 mt-0.5">{config.eventLocation}</p>
-              <MapLink address={config.eventLocation}/>
-            </div>
-            {config.showResepsi && (
-              <div className="pt-4 border-t border-current/10">
-                <p className="text-xs uppercase tracking-widest font-bold opacity-70">Resepsi</p>
-                <p className="text-sm font-semibold mt-1">{config.resepsiTime}</p>
-                <p className="text-xs opacity-80 mt-0.5">{config.resepsiLocation}</p>
-                <MapLink address={config.resepsiLocation}/>
-              </div>
-            )}
-          </div>
-
-          {/* Cerita Cinta */}
-          {config.showStory && (
-            <div
-              className="rounded-2xl p-5 border shadow-sm text-left space-y-3"
-              style={{ backgroundColor: t.card, borderColor: t.border }}
-            >
-              <p className="text-xs font-bold text-center uppercase tracking-wider opacity-80">
-                Cerita Cinta
-              </p>
-              <div className="story-line border-l-2 border-current/20 pl-3 space-y-3">
-                <div>
-                  <p className="text-xs font-bold">{config.story1Title}</p>
-                  <p className="text-[11px] opacity-75 mt-0.5">{config.story1Desc}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold">{config.story2Title}</p>
-                  <p className="text-[11px] opacity-75 mt-0.5">{config.story2Desc}</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Album / Galeri Foto */}
-          {config.showGallery && galleryPhotos.length > 0 && (
-            <div className="space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider opacity-80">Galeri Momen</p>
-              <div className="album grid grid-cols-2 gap-2.5">
-                {galleryPhotos.map((src, idx) => (
-                  <Image unoptimized width={500} height={500}
-                    key={idx}
-                    src={src}
-                    alt={`Galeri ${idx + 1}`}
-                    className="w-full h-36 object-cover rounded-xl shadow-sm"
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          </>}
+        <div className="royal-inside text-center">
+          <RoyalChapters config={config} date={formattedDate} countdown={countdown}/>
           {/* RSVP */}
           {config.showRsvp && (
             <div
@@ -491,7 +382,7 @@ export default function InvitationTemplate({
             </div>
           )}
 
-          {royal ? <RoyalFarewell names={coupleShort}/> : <p className="text-[11px] opacity-50 pt-4 pb-6">Undangan Prabu Digital</p>}
+          <RoyalFarewell names={coupleShort}/>
         </div>
         </div>}
       </div>

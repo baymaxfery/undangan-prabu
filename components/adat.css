@@ -4,28 +4,10 @@
 .musi-flight{position:absolute;top:30%;width:36%;left:31%}
 .prabu-royal .garden-entry>div:last-child{position:relative;z-index:2}
 .prabu-royal .cover-date{font:600 17px var(--elegant),serif;letter-spacing:.03em;margin:8px auto 0}
-.prabu-royal:not(.joglo) .adat-motion>span{border-radius:0;background:#ffde8a;box-shadow:0 0 10px #ffe2ab;width:5px;height:5px}
-.prabu-royal:not(.joglo) .cover-panel{
- background:linear-gradient(#140f0ac9,#431e0b91 48%,#150d07f2 84%),url(/pendopo.webp) center/cover;
- outline-offset:-16px;outline:1px solid #eac484a6;color:#ffeac0;justify-content:space-around;gap:55px
-}
-.prabu-royal:not(.joglo) .cover-panel:before{opacity:.06}
-.prabu-royal:not(.joglo) .cover-panel .kayon{height:clamp(100px,18svh,158px)}
-.prabu-royal:not(.joglo) .cover-panel h1{margin:12px auto 0;font-size:clamp(38px,12vw,58px)}
-.prabu-royal:not(.joglo) .cover-panel h1:after{margin-top:12px}
-.prabu-royal:not(.joglo) .cover-panel button{border-radius:32px}
-.prabu-royal:not(.joglo) .pengantin{border-top:6px double #b1884c}
-.prabu-royal:not(.joglo) .janji{background:linear-gradient(#2b160dfc,#371b0fbf),url(/pendopo.webp) center/cover}
-.prabu-royal:not(.joglo) .agenda{border-radius:180px 180px 8px 8px;padding-top:84px;background:#2e180eda}
-.prabu-royal.joglo:not(.musi) .cover-panel{padding:clamp(82px,13svh,120px) min(8%,36px) 38px}
-.prabu-royal.joglo:not(.musi) .cover-panel h1{font-size:47px}
-.prabu-royal.joglo:not(.musi) .cover-panel>div.relative:last-child{border-radius:28px;background:#fff8ecf2}
-.prabu-royal.joglo:not(.musi) .pengantin>div{margin:auto;padding:15px;border-block:1px solid #a97a493d}
-.prabu-royal.joglo:not(.musi) .kenangan{background:linear-gradient(#11372ae6,#11372afb),url(/joglo.webp) center/cover}
-.prabu-royal.musi .cover-panel .relative.mt-12{background:radial-gradient(ellipse,#fff2dba6,transparent 70%)}
-.prabu-royal.musi .janji{border-block:5px double #cb9555}
-.prabu-royal.musi .agenda{border-radius:170px 170px 35px 35px;outline:1px solid #f2d39d;outline-offset:5px}
-.prabu-royal.musi .kenangan figure{rotate:0deg}
+.prabu-royal.shared .cover-panel .relative.mt-12{background:radial-gradient(ellipse,#fff2dba6,transparent 70%)}
+.prabu-royal.shared .janji{border-block:5px double #cb9555}
+.prabu-royal.shared .agenda{border-radius:170px 170px 35px 35px;outline:1px solid #f2d39d;outline-offset:5px}
+.prabu-royal.shared .kenangan figure{rotate:0deg}
 .prabu-royal .jam{gap:6px;justify-content:center}
 .prabu-royal .jam>div{flex:1;border:1px solid #ffdf9e55;border-radius:16px;padding:9px 0;background:#fff1ca0c}
 .prabu-royal .jam strong{font-variant-numeric:tabular-nums}
@@ -36,7 +18,6 @@
  .adat-motion>span{animation:adat-fall 10s linear infinite}
  .musi-flight{animation:adat-flight 16s linear infinite}
  .musi-flight path{animation:adat-wing 1.45s ease-in-out infinite alternate}
- .prabu-royal:not(.joglo) .adat-motion>span{animation-direction:reverse}
  .prabu-royal .jam>div{animation:adat-shine 4s ease-in-out infinite alternate}
  .prabu-royal .jam>div:nth-child(2n){animation-delay:-3s}
  @supports(animation-timeline:view()){
@@ -56,6 +37,3 @@
 }
 @keyframes adat-shine{to{border-color:#ffe3aeaa;background:#ffdeb421}}
 @keyframes adat-bloom{from{opacity:.2;scale:.9;translate:0 24px}}
-.prabu-royal:not(.musi) .pengantin img.custom{width:66%;height:auto;aspect-ratio:4/5;object-fit:cover;border:5px solid #fff8ed;outline:1px solid #ad8146;box-shadow:0 16px 36px #622c161a;border-radius:150px 150px 16px 16px;margin:12px auto 20px}
-.prabu-royal.joglo:not(.musi) .pengantin img.custom{border-radius:50%}
-.prabu-royal.joglo:not(.musi) .pengantin:has(img.custom){background:linear-gradient(#fff5e9ed,#fff7e9ea),url(/joglo.webp) center/cover;padding-bottom:64px}

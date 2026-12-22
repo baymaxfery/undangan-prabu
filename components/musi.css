@@ -1,43 +1,43 @@
-.musi.prabu-royal,.musi .portrait {background:#561020 url(/kawung.svg)}
-.musi.joglo.prabu-royal .cover-panel {
-  color:#761329;padding:clamp(80px,16svh,155px) min(8%,36px) min(13%,58px);gap:195px;
+.shared.prabu-royal,.shared .portrait {background:var(--deep) url(/kawung.svg)}
+.shared.joglo.prabu-royal .cover-panel {
+  color:var(--ink);padding:clamp(80px,16svh,155px) min(8%,36px) min(13%,58px);gap:195px;
 }
-.musi.joglo.prabu-royal .cover-panel::before {background:url(/musi.jpg) center/cover}
-.musi .garland {display:none}
-.musi .cover-panel .relative {text-shadow:0 1px 5px #fff4da,0 0 12px #fff6e5}
-.musi.joglo .cover-panel > div.relative:last-child {
+.shared.joglo.prabu-royal .cover-panel::before {background:var(--scene) center/cover}
+.shared .garland {display:none}
+.shared .cover-panel .relative {text-shadow:0 1px 5px #fff4da,0 0 12px #fff6e5}
+.shared.joglo .cover-panel > div.relative:last-child {
   border-radius:50% 50% 10px 10px/42px 42px 10px 10px;
   box-shadow:0 8px 30px #600c2140;background:#fff6e7f2;padding:24px 16px 12px;
 }
-.musi.joglo.prabu-royal .cover-panel h1 {font-size:clamp(36px,12vw,54px)}
-.musi .cover-panel .text-xs {font-size:10px}
-.musi.joglo .garden-entry {background:#630e20;padding:94% 8% 42px}
-.musi .garden-entry::before {
-  background:linear-gradient(transparent 47%,#630e20 81%),url(/musi.jpg) center 64%/cover
+.shared.joglo.prabu-royal .cover-panel h1 {font-size:clamp(36px,12vw,54px)}
+.shared .cover-panel .text-xs {font-size:10px}
+.shared.joglo .garden-entry {background:var(--deep);padding:94% 8% 42px}
+.shared .garden-entry::before {
+  background:linear-gradient(transparent 47%,var(--deep) 81%),var(--scene) center 64%/cover
 }
-.musi .royal-inside {color:#68162a;background:#fff6e7}
-.musi.joglo .pengantin {
-  background:linear-gradient(#fff6e7ee,#fff6e7c9),url(/musi.jpg) center/cover;
-  padding:54px 8%;outline:3px double #9b493c;outline-offset:-13px;color:#571c25
+.shared .royal-inside {color:var(--ink);background:#fff6e7}
+.shared.joglo .pengantin {
+  background:linear-gradient(#fff6e7ee,#fff6e7c9),var(--scene) center/cover;
+  padding:54px 8%;outline:3px double var(--ink);outline-offset:-13px;color:var(--ink)
 }
-.musi .pengantin img {
+.shared .pengantin img {
   width:62%;margin:20px auto;aspect-ratio:3/5;object-fit:cover;
   border:4px solid #fff2d8;outline:1px solid #b18351;border-radius:180px;
   box-shadow:0 12px 24px #66162733
 }
-.musi .pengantin img.groom {object-position:left}
-.musi .pengantin img.bride {object-position:right}
-.musi .pengantin img.custom {aspect-ratio:4/5;border-radius:130px 130px 25px 25px}
-.musi .pengantin em {margin:32px auto;font-size:45px}
-.musi.joglo .janji {background:linear-gradient(#590e1ff5,#671226eb 32%,transparent 68%),url(/musi.jpg) bottom/100% auto no-repeat,#671226}
-.musi.joglo .agenda {color:#7a1524;background:#fff7eaf5;border-radius:170px 170px 12px 12px;box-shadow:0 8px 28px #44091a42}
-.musi .agenda :is(p,h3) {color:#731427}
-.musi .agenda a {display:inline-flex;background:#891627;color:white;border-radius:30px;padding:9px 18px;margin-top:12px}
-.musi.joglo .kisah {background:linear-gradient(#fff2ddd9,#fff2ddf5),url(/musi.jpg) center/cover}
-.musi.joglo .kenangan {background:#641323 url(/kawung.svg)}
-.musi.joglo .pamit {background:linear-gradient(transparent 42%,#570e21 83%),url(/musi.jpg) center/cover}
+.shared .pengantin img.groom {object-position:left}
+.shared .pengantin img.bride {object-position:right}
+.shared .pengantin img.custom {aspect-ratio:4/5;border-radius:130px 130px 25px 25px}
+.shared .pengantin em {margin:32px auto;font-size:45px}
+.shared.joglo .janji {background:linear-gradient(var(--deep),color-mix(in srgb,var(--deep) 93%,transparent) 32%,transparent 68%),var(--scene) bottom/100% auto no-repeat,var(--deep)}
+.shared.joglo .agenda {color:var(--ink);background:#fff7eaf5;border-radius:170px 170px 12px 12px;box-shadow:0 8px 28px #44091a42}
+.shared .agenda :is(p,h3) {color:var(--ink)}
+.shared .agenda a {display:inline-flex;background:var(--ink);color:white;border-radius:30px;padding:9px 18px;margin-top:12px}
+.shared.joglo .kisah {background:linear-gradient(#fff2ddd9,#fff2ddf5),var(--scene) center/cover}
+.shared.joglo .kenangan {background:var(--deep) url(/kawung.svg)}
+.shared.joglo .pamit {background:linear-gradient(transparent 42%,var(--deep) 83%),var(--scene) center/cover}
 @media(prefers-reduced-motion:no-preference){
-  .musi .garden-entry::before {animation:musi-arrive 2.4s ease-out both}
-  .musi .cover-panel h1 {animation:joglo-rise 1s ease-out both}
+  .shared .garden-entry::before {animation:musi-arrive 2.4s ease-out both}
+  .shared .cover-panel h1 {animation:joglo-rise 1s ease-out both}
 }
 @keyframes musi-arrive {from{transform:scale(1.28) translateY(6%);opacity:.25}}
