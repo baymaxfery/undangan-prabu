@@ -49,7 +49,7 @@ export default function LandingPage(){
       <Brand/>
       <nav data-open={menu} id="menu-prabu" onClick={()=>setMenu(false)}>
         <a href="#tema">Koleksi Tema</a><a href="#fitur">Cara Kerja</a>
-        <a href="#harga">Harga</a><a href="#faq">FAQ</a>
+        <a href="#harga">Harga</a><Link href="/dashboard">Dashboard</Link>
       </nav>
       <Link className="pill" href="/editor">Buat Undangan <span><Arrow/></span></Link>
       <button className="toggle" aria-label="Menu" aria-expanded={menu} aria-controls="menu-prabu" onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button>

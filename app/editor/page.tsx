@@ -9,7 +9,7 @@ import './studio.css';
 import { useState, useRef, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { sample, DEFAULT_PHOTO, DEFAULT_GALLERY } from '@/lib/sample';
-import { getSupabase } from '@/lib/supabase';
+import { account, getSupabase } from '@/lib/supabase';
 import InvitationTemplate, { THEMES } from '@/components/InvitationTemplate';
 import type { InvitationConfig } from '@/components/InvitationTemplate';
 
@@ -49,6 +49,7 @@ export default function StudioEditorPage() {
 }
 
 function Studio() {
+  const edit=useSearchParams().get('edit') || '';
   const [theme] = useState(useSearchParams().get('theme'));
   const [ready,setReady]=useState(false);
   const [status,setStatus]=useState('Memuat draf…');
@@ -86,6 +87,24 @@ function Studio() {
 
   useEffect(()=>{
     let alive=true;
+    if(edit){
+      async function load(){
+        const {data:{user}}=await account().auth.getUser();
+        if(!user) throw Error();
+        const {data}=await account().from('invitations').select('config').eq('owner_id',user.id).eq('slug',edit).single();
+        if(!data) throw Error();
+        if(!alive)return;
+        const c:InvitationConfig=data.config;
+        setSlug(edit);
+        setConfig(prev=>({...prev,...c}));
+        setPhotoPreview(c.coverPhoto || '');
+        setGalleryItems((c.galleryPhotos||[]).map(url=>({url})));
+        setStatus('Perubahan diterapkan saat disimpan');
+        setReady(true);
+      }
+      load().catch(()=>{if(alive)setStatus('Undangan tidak tersedia. Periksa akun Anda.')});
+      return ()=>{alive=false};
+    }
     get<Draft>(draftKey).then(d=>{
       if(!alive) return;
       if(d){
@@ -101,17 +120,17 @@ function Studio() {
       setReady(true);
     }).catch(()=>{if(alive){setStatus('Draf tidak tersedia');setReady(true)}});
     return ()=>{alive=false};
-  },[theme]);
+  },[theme,edit]);
 
   useEffect(()=>{
-    if(!ready || createdSlug) return;
+    if(edit || !ready || createdSlug) return;
     let alive=true;
     const draft:Draft={slug,guestNamePreview,photoFile,galleryItems,musicFile,
       config:{...config,showGift:false,bankName:'',bankNo:'',bankOwner:''}};
     set(draftKey,draft).then(()=>{if(alive)setStatus('Draf tersimpan di perangkat ini')})
       .catch(()=>{if(alive)setStatus('Draf gagal disimpan')});
     return ()=>{alive=false};
-  },[ready,createdSlug,slug,guestNamePreview,photoFile,galleryItems,musicFile,config]);
+  },[edit,ready,createdSlug,slug,guestNamePreview,photoFile,galleryItems,musicFile,config]);
 
   function applyCrop(file?:File){
     if(file && crop){
@@ -178,6 +197,11 @@ function Studio() {
     }
     setLoading(true);
     try {
+      const {data:{session}}=await account().auth.getSession();
+      if(!session){
+        if(confirm('Masuk lewat email untuk menerbitkan undangan. Buka Dashboard di tab baru lalu kembali ke sini setelah masuk.'))window.open('/dashboard','_blank','noopener');
+        return;
+      }
       let finalPhotoUrl = config.coverPhoto;
       if (photoFile) {
         finalPhotoUrl = await uploadToSupabase(photoFile, 'cover');
@@ -199,9 +223,9 @@ function Studio() {
 
       const res = await fetch('/api/invitations', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { Authorization:'Bearer '+session.access_token, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          slug,
+          slug, edit:!!edit,
           config: {
             ...config,
             ...(!config.showGift && { bankName: '', bankNo: '', bankOwner: '' }),
@@ -227,7 +251,7 @@ function Studio() {
     'Halo Admin UndanganPrabu, saya sedang mencoba membuat undangan website.'
   )}`;
 
-  if(!ready) return <p className="p-8">{status}</p>;
+  if(!ready) return <p className="p-8">{status} <Link href="/dashboard">Dashboard</Link></p>;
   const preview = <InvitationTemplate
     key={showCoverPreview?'cover':'inside'}
     preview={{opened:!showCoverPreview,open:()=>setShowCoverPreview(false)}}
@@ -242,7 +266,7 @@ function Studio() {
         <div>
           <a href={waHelpUrl} target="_blank" rel="noreferrer">Bantuan</a>
           <button className="outline-preview" onClick={()=>{setFull(true);screen.current?.showModal()}}>Pratinjau</button>
-          <button className="pine" onClick={handlePublish} disabled={loading}>{loading?'Menyimpan…':'Terbitkan'}</button>
+          <button className="pine" onClick={handlePublish} disabled={loading}>{loading?'Menyimpan…':edit?'Simpan':'Terbitkan'}</button>
         </div>
       </header>
       <dialog ref={screen} className="whole" onClose={()=>setFull(false)} aria-label="Pratinjau layar penuh">
@@ -255,10 +279,10 @@ function Studio() {
             <small>Wedding Studio</small>
             <h1>{titles[step]}</h1>
             <div className="save-state"><span role="status">{status}</span>
-              <button onClick={async()=>{
+              {edit?<Link href="/dashboard">Dashboard</Link>:<button onClick={async()=>{
                 if(!confirm('Hapus draf lokal beserta foto dan musik?'))return;
                 try{await del(draftKey);window.location.reload()}catch{setStatus('Gagal menghapus draf')}
-              }}>Mulai ulang</button>
+              }}>Mulai ulang</button>}
             </div>
           </div>
           <div className="paper">
@@ -286,7 +310,7 @@ function Studio() {
                     <label className="text-xs font-semibold text-slate-500">Tautan undangan</label>
                     <input
                       type="text"
-                      value={slug}
+                      disabled={!!edit} value={slug}
                       onChange={(e) => setSlug(e.target.value)}
                       className="w-full mt-1 border rounded-xl px-3 py-2 text-sm"
                       placeholder="andi-sinta"
@@ -606,7 +630,7 @@ function Studio() {
           <div className="step-end"><button disabled={!step} onClick={()=>go(step-1)}>Kembali</button>
             <span>{step+1} dari 4</span>
             {step<3?<button className="pine" onClick={()=>go(step+1)}>Lanjut →</button>:
-              <button className="pine" disabled={loading} onClick={handlePublish}>Terbitkan</button>}
+              <button className="pine" disabled={loading} onClick={handlePublish}>{edit?'Simpan':'Terbitkan'}</button>}
           </div>
           </div>
         </section>
@@ -621,7 +645,8 @@ function Studio() {
       {createdSlug && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl p-6 max-w-md w-full space-y-4">
-            <h3 className="text-lg font-bold text-emerald-600 text-center">Undangan Berhasil Dibuat!</h3>
+            <h3 className="text-lg font-bold text-emerald-600 text-center">Undangan tersimpan</h3>
+            <Link className="block text-center underline" href="/dashboard">Kelola tamu di Dashboard</Link>
 
             <div className="bg-slate-50 border rounded-xl p-3 space-y-2">
               <label className="block text-xs font-semibold text-slate-600">

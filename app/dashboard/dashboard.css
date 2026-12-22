@@ -1,0 +1,143 @@
+.customer {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at top right, #efe3c9, transparent 46%), #faf9f4;
+  color: #103f36;
+  font:
+    15px/1.5 Arial,
+    sans-serif;
+  padding-bottom: 60px;
+}
+.customer header,
+.customer section {
+  max-width: 990px;
+  margin: auto;
+  padding: 24px;
+}
+.customer header,
+.customer .tools,
+.customer form,
+.customer .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.customer header {
+  justify-content: space-between;
+  border-bottom: 1px solid #103f3624;
+  font: 22px Georgia;
+}
+.customer header b,
+.customer small {
+  color: #915422;
+}
+.customer small {
+  letter-spacing: 3px;
+  font-size: 11px;
+  font-weight: bold;
+}
+.customer h1,
+.customer h2,
+.customer strong {
+  font: clamp(36px, 5vw, 60px)/1.15 Georgia;
+  overflow-wrap: anywhere;
+  margin: 10px 0 20px;
+}
+.customer h2,
+.customer strong {
+  font-size: 30px;
+  margin: 0 auto 0 0;
+  display: block;
+}
+.customer button,
+.customer section a,
+.customer input,
+.customer select {
+  border: 1px solid #103f3633;
+  border-radius: 24px;
+  padding: 11px 17px;
+  font: 14px Arial;
+  cursor: pointer;
+  max-width: 100%;
+}
+.customer input {
+  background: white;
+  cursor: text;
+  min-width: 0;
+  flex: 1 1 220px;
+  border-radius: 10px;
+}
+.customer form,
+.customer .numbers article {
+  background: #ffffffcc;
+  padding: 20px;
+  border-radius: 17px;
+  border: 1px solid #103f361a;
+  margin: 14px 0;
+}
+.customer form p,
+.customer input[type="search"] {
+  width: 100%;
+}
+.customer .solid,
+.customer article:first-child {
+  background: #103f36;
+  color: white;
+}
+.customer .tools:has(h2) {
+  margin-top: 34px;
+}
+.customer .numbers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.customer strong {
+  margin-top: 8px;
+  font-size: 38px;
+}
+.customer summary {
+  cursor: pointer;
+}
+.customer .row {
+  padding: 16px 0;
+  border-bottom: 1px solid #103f3624;
+}
+.customer .row div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.customer .row a {
+  background: #deefdf;
+}
+.customer button:hover,
+.customer section a:hover {
+  box-shadow: 0 0 0 2px #ae8859;
+}
+.customer button:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 680px) {
+  .customer .numbers {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .customer .numbers article {
+    margin: 0;
+    padding: 13px;
+  }
+  .customer .row div {
+    flex-basis: 100%;
+  }
+  .customer section,
+  .customer header {
+    padding: 16px;
+  }
+  .customer button,
+  .customer section a {
+    padding: 12px;
+    font-size: 13px;
+  }
+}
