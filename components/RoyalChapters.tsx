@@ -1,3 +1,4 @@
+import AdatMotion from './AdatMotion';
 import { useState } from 'react';
 import Image from 'next/image';
 import MapLink from './MapLink';
@@ -31,9 +32,9 @@ export default function RoyalChapters({config:c,date,countdown}: {
   return <div className="bab">
     <section className="pengantin">
       <small>Kedua mempelai</small>
-      <div>{c.theme==="musi" && <Image className={c.groomPhoto?"custom":"groom"} unoptimized src={c.groomPhoto||"/musi-pair.webp"} width={360} height={450} alt={c.groomName}/>}<h3>{c.groomName}</h3><p>{c.groomParents}</p></div>
+      <div>{(c.theme==="musi" || c.groomPhoto) && <Image className={c.groomPhoto?"custom":"groom"} unoptimized src={c.groomPhoto||"/musi-pair.webp"} width={360} height={450} alt={c.groomName}/>}<h3>{c.groomName}</h3><p>{c.groomParents}</p></div>
       <em>&amp;</em>
-      <div>{c.theme==="musi" && <Image className={c.bridePhoto?"custom":"bride"} unoptimized src={c.bridePhoto||"/musi-pair.webp"} width={360} height={450} alt={c.brideName}/>}<h3>{c.brideName}</h3><p>{c.brideParents}</p></div>
+      <div>{(c.theme==="musi" || c.bridePhoto) && <Image className={c.bridePhoto?"custom":"bride"} unoptimized src={c.bridePhoto||"/musi-pair.webp"} width={360} height={450} alt={c.brideName}/>}<h3>{c.brideName}</h3><p>{c.brideParents}</p></div>
     </section>
     <section className="janji">
       {c.quote && <blockquote>{c.quote}</blockquote>}
@@ -58,6 +59,6 @@ export default function RoyalChapters({config:c,date,countdown}: {
 }
 
 export function RoyalFarewell({names}:{names:string}) {
-  return <footer className="pamit"><RoyalAtmosphere/><small>Terima kasih atas doa restu Anda</small>
+  return <footer className="pamit"><RoyalAtmosphere/><AdatMotion theme="flowers"/><small>Terima kasih atas doa restu Anda</small>
     <h3>{names}</h3><p>Undangan Prabu Digital</p></footer>;
 }

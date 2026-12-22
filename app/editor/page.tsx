@@ -7,6 +7,7 @@ import Crop from './Crop';
 import MapLink from '@/components/MapLink';
 import { get, set, del } from 'idb-keyval';
 import './studio.css';
+import './workspace.css';
 import { useState, useRef, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { nextDemoDate, sample, DEFAULT_PHOTO, DEFAULT_GALLERY } from '@/lib/sample';
@@ -23,9 +24,21 @@ interface GalleryItem {
 }
 
 import SignIn from '@/components/SignIn';
-const tabs = ['design','couple','gallery','extras'] as const;
-const labels = ['Desain','Acara','Album','Pelengkap'];
-const titles = ['Tema & sampul','Mempelai & acara','Album & cerita','Musik, tamu & hadiah'];
+const tabs=['design','photos','couple','event','gallery','story','music','rsvp','gift'] as const;
+const labels=['Tema','Foto','Pasangan','Acara','Galeri','Cerita','Musik','RSVP','Hadiah'];
+const titles=['Pilih tema','Foto utama','Kedua mempelai','Jadwal & lokasi','Galeri foto','Kisah kalian','Musik latar','Tamu & kehadiran','Amplop digital'];
+const paths=[
+'M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z',
+'M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M16 8h.1',
+'M12 21 4 13C-3 5 7 0 12 7 17 0 27 5 20 13Z',
+'M4 5h16v16H4z M8 3v5 M16 3v5 M4 11h16 M9 15h2',
+'M6 3h15v14H6z M3 7v14h14 M6 14l5-5 4 4 2-2 4 4',
+'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+'M9 17a3 3 0 1 1-3-3h3V5l11-2v12a3 3 0 1 1-3-3h3',
+'M3 4h18v13H9l-5 4v-4H3z M8 10l3 3 5-6',
+'M4 10v11h16V10 M2 7h20v4H2z M12 7v14 M12 7C1 7 7-4 12 7 17-4 23 7 12 7'];
+const targets=['.cover-panel','.portrait:not([hidden]),.pengantin','.pengantin,.couple','.agenda,.event-card','.kenangan,.album','.kisah,.story-line','.cover-panel','.rsvp-card','.gift-card'];
+type Change={key:keyof InvitationConfig|'slug'|'guest'; from:InvitationConfig[keyof InvitationConfig]; to:InvitationConfig[keyof InvitationConfig]};
 type Portrait = 'groomPhoto' | 'bridePhoto';
 type Portraits = Partial<Record<Portrait, File>>;
 type Draft = {
@@ -69,7 +82,7 @@ function Studio() {
   const screen=useRef<HTMLDialogElement>(null);
 
   const keys = Object.keys(THEMES) as InvitationConfig['theme'][];
-  const [activeTab, setActiveTab] = useState<'design' | 'couple' | 'gallery' | 'extras'>('design');
+  const [activeTab, setActiveTab] = useState<(typeof tabs)[number]>('design');
   const [slug, setSlug] = useState('andi-sinta');
   const [guestNamePreview, setGuestNamePreview] = useState('Bpk. Budi Santoso & Partner');
   const [showCoverPreview, setShowCoverPreview] = useState(true);
@@ -87,15 +100,41 @@ function Studio() {
   const [guestLinkInput, setGuestLinkInput] = useState('Pak Budi');
 
   const [config, setConfig] = useState<InvitationConfig>({
-    theme: keys.find(key => key === theme) ?? 'sage',
+    theme: keys.find(key => key === theme) ?? 'royal',
     ...sample,
   });
 
   const step=tabs.indexOf(activeTab);
+  const monitor=useRef<HTMLElement>(null);
+  const [compact,collapse]=useState(false);
+  const [past,remember]=useState<Change[]>([]);
+  const [future,redo]=useState<Change[]>([]);
+  function rewind(forward:boolean){
+    const action=(forward?future:past).at(-1);
+    if(!action)return;
+    const value=forward?action.to:action.from;
+    if(action.key==='slug')setSlug(String(value));
+    else if(action.key==='guest')setGuestNamePreview(String(value));
+    else setConfig(prev=>({...prev,[action.key]:value}));
+    remember(forward?[...past,action]:past.slice(0,-1));
+    redo(forward?future.slice(0,-1):[...future,action]);
+  }
   function go(i:number){
     setActiveTab(tabs[i]);
+    setShowCoverPreview(i===0||i===6);
+    document.querySelector('.work')?.scrollTo(0,0);
+    document.querySelectorAll('.studio-nav button')[i]?.scrollIntoView({block:'nearest',inline:'nearest'});
     window.scrollTo(0,0);
   }
+  useEffect(()=>{
+    if(!ready||full||showCoverPreview)return;
+    const id=requestAnimationFrame(()=>{
+      const view=monitor.current?.querySelector('.overflow-y-auto');
+      const item=view?.querySelector(targets[step]);
+      if(view)view.scrollTop=item?view.scrollTop+(item.getBoundingClientRect().top-view.getBoundingClientRect().top)*view.clientHeight/view.getBoundingClientRect().height:0;
+    });
+    return ()=>cancelAnimationFrame(id);
+  },[ready,full,step,showCoverPreview,config.showGift,config.showRsvp,config.showGallery,config.showStory,compact]);
 
   useEffect(()=>{
     let alive=true;
@@ -127,7 +166,7 @@ function Studio() {
       const requested=(back?.startsWith('start:')?null:back)||params.get('draft')||(!params.has('new')&&localStorage.getItem(last));
       const id=requested && /^[a-f0-9-]{36}$/.test(requested)?requested:crypto.randomUUID();
       const key=prefix+(edit?'edit:'+edit:'new:'+id);
-      let base:InvitationConfig={...sample,eventDate:nextDemoDate(),theme:'sage'};
+      let base:InvitationConfig={...sample,eventDate:nextDemoDate(),theme:'royal'};
       if(edit){
         const {data}=await account().from('invitations').select('config').eq('owner_id',uid).eq('slug',edit).single();
         if(!data)throw Error();
@@ -242,6 +281,10 @@ function Studio() {
   }
 
   function updateField<K extends keyof InvitationConfig>(key: K, value: InvitationConfig[K]) {
+    if(key!=='bridePhoto' && key!=='groomPhoto'){
+      remember(old=>[...old.slice(-49),{key,from:config[key],to:value}]);
+      redo([]);
+    }
     setConfig((prev) => ({ ...prev, [key]: value }));
   }
 
@@ -251,9 +294,8 @@ function Studio() {
     e.target.value='';
   }
 
-  function handleGalleryUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files || []);
-    e.target.value="";
+  function addPhotos(list:FileList|null) {
+    const files = Array.from(list || []).filter(file=>file.type.startsWith('image/'));
     const newItems = files.map((file) => ({
       url: URL.createObjectURL(file),
       file,
@@ -279,13 +321,13 @@ function Studio() {
   async function handlePublish() {
     if(!/^[a-z0-9-]+$/.test(slug)){go(0);alert('Gunakan huruf kecil, angka, atau tanda hubung untuk tautan.');return}
     if(![config.groomName,config.brideName,config.eventDate,config.eventLocation,...(config.showResepsi?[config.resepsiLocation,config.resepsiTime]:[])].every(v=>v.trim())){
-      go(1);alert('Lengkapi nama mempelai, waktu, dan lokasi acara.');return;
+      go(!config.groomName.trim()||!config.brideName.trim()?2:3);alert('Lengkapi nama mempelai, waktu, dan lokasi acara.');return;
     }
     if(config.showMusic && config.musicMode==='custom' && !musicFile && !config.musicUrl){
-      go(3);alert('Pilih file musik terlebih dahulu.');return;
+      go(6);alert('Pilih file musik terlebih dahulu.');return;
     }
     if (config.showGift && (!config.bankName.trim() || !config.bankOwner.trim() || !config.bankNo.trim())) {
-      setActiveTab('extras');
+      go(8);
       alert('Lengkapi nama bank, nomor rekening, dan nama pemilik atau matikan Amplop Digital.');
       return;
     }
@@ -369,6 +411,11 @@ function Studio() {
     'Halo Admin UndanganPrabu, saya sedang mencoba membuat undangan website.'
   )}`;
 
+  const checks=[/^[a-z0-9-]+$/.test(slug),!!config.groomName.trim(),!!config.brideName.trim(),!!config.eventDate,!!config.eventLocation.trim(),
+    ...(config.showResepsi?[!!config.resepsiTime.trim(),!!config.resepsiLocation.trim()]:[]),
+    ...(config.showGift?[!!config.bankName.trim(),!!config.bankNo.trim(),!!config.bankOwner.trim()]:[]),
+    ...(config.showMusic&&config.musicMode==='custom'?[!!(musicFile||config.musicUrl)]:[])];
+  const complete=checks.filter(Boolean).length;
   if(loginNeeded)return <main className="studio grid place-items-center"><section className="login-box"><h2>Masuk ke studio</h2><SignIn draft={edit?'edit:'+edit:'start:'+(theme||'')}/><Link className="block mt-5 underline" href="/">Kembali ke beranda</Link></section></main>;
   if(!ready) return <p className="p-8">{status} <Link href="/dashboard">Dashboard</Link></p>;
   const preview = <InvitationTemplate
@@ -382,7 +429,7 @@ function Studio() {
       <dialog className="login-box" ref={login}><h2>Satu langkah lagi</h2><SignIn draft={draftId}/><button onClick={()=>login.current?.close()}>Kembali ke editor</button></dialog>
       {crop && <Crop file={crop.file} close={applyCrop}/>}
       <header className="studio-head">
-        <Link href="/" className="wordmark">Undangan<b>Prabu</b></Link>
+        <Link href="/dashboard" className="wordmark" aria-label="Kembali ke dashboard">Prabu <b>Studio</b></Link>
         <div>
           <a href={waHelpUrl} target="_blank" rel="noreferrer">Bantuan</a>
           <button className="outline-preview" onClick={()=>{setFull(true);screen.current?.showModal()}}>Pratinjau</button>
@@ -393,10 +440,18 @@ function Studio() {
         <div className="preview-bar">{toggle}<button onClick={()=>screen.current?.close()}>Kembali ke editor　×</button></div>
         <div className="frame">{full && preview}</div>
       </dialog>
-      <main className="desk">
+      <main className={'desk'+(compact?' folded':'')}>
+        <nav className="studio-nav" aria-label="Bagian undangan">
+          <strong>STUDIO V2</strong>
+          {tabs.map((key,i)=><button key={key} aria-current={i===step?'step':undefined} onClick={()=>go(i)}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={paths[i]}/></svg>{labels[i]}</button>)}
+          <div><small>Isian wajib · {complete}/{checks.length}</small><progress value={complete} max={checks.length} aria-label="Isian wajib terisi"/></div>
+        </nav>
         <section className="work">
           <div className="studio-intro">
-            <small>Wedding Studio</small>
+            <div className="toolrow"><small>Bagian {step+1} / {tabs.length}</small>
+            <div><button title="Urungkan perubahan isian" disabled={!past.length} onClick={()=>rewind(false)}>↶</button>
+            <button title="Ulangi perubahan isian" disabled={!future.length} onClick={()=>rewind(true)}>↷</button></div></div>
             <h1>{titles[step]}</h1>
             <div className="save-state"><span role="status">{status}</span>
               {edit?<><Link href="/dashboard">Dashboard</Link>{dirty&&<button onClick={async()=>{if(confirm('Buang draf dan muat versi terbit?')){await del(draftKey);setReady(false);setTimeout(()=>location.reload(),100)}}}>Buang draf</button>}</>:<button onClick={async()=>{
@@ -406,18 +461,11 @@ function Studio() {
             </div>
           </div>
           <div className="paper">
-          <nav aria-label="Langkah editor">
-            {tabs.map((key,i)=><button key={key} aria-current={i===step?'step':undefined} onClick={()=>go(i)}>
-              <b>{i+1}</b>{labels[i]}</button>)}
-          </nav>
-          <progress aria-label="Langkah" max={4} value={step+1}/>
           <div className="fields space-y-5">
-            {/* TAB 1 */}
-            {activeTab === 'design' && (
-              <div className="space-y-5">
+          {activeTab==='design' && <div className='space-y-5'>
                 <div>
-                  <div className="chooser">{keys.map(key=>(
-                    <button key={key} aria-pressed={config.theme===key} onClick={()=>updateField('theme',key)}>
+                  <div className="chooser">{[...keys].sort((a,b)=>Number(['royal','joglo','musi'].includes(b))-Number(['royal','joglo','musi'].includes(a))).map(key=>(
+                    <button key={key} aria-pressed={config.theme===key} onClick={()=>{updateField('theme',key);setShowCoverPreview(true)}}>
                       <span style={{backgroundColor:THEMES[key].bg,color:THEMES[key].text}}>
                         {key==='royal'||key==='joglo'||key==='musi'? <Image src={key==='musi'?'/musi.jpg':key==='royal'?'/pendopo.webp':'/joglo.webp'} alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
                       </span>
@@ -431,7 +479,7 @@ function Studio() {
                     <input
                       type="text"
                       disabled={!!edit} value={slug}
-                      onChange={(e) => setSlug(e.target.value)}
+                      onChange={e=>{const to=e.target.value;remember(old=>[...old.slice(-49),{key:'slug',from:slug,to}]);redo([]);setSlug(to)}}
                       className="w-full mt-1 border rounded-xl px-3 py-2 text-sm"
                       placeholder="andi-sinta"
                     />
@@ -449,19 +497,21 @@ function Studio() {
                     </select>
                   </div>
                 </div>
-
+          </div>}
+          {activeTab==='photos' && <div className='space-y-5'>
                 <div>
                   <label className="text-xs font-semibold text-slate-500">Foto sampul</label>
-                  {config.theme==="musi" && <p className="text-xs mt-1">Foto bersama tampil setelah undangan dibuka. Potret di bawah ini opsional dan akan menggantikan ilustrasi masing-masing mempelai.</p>}
+                  {['royal','musi','joglo'].includes(config.theme) && <p className="text-xs mt-1">Foto bersama tampil setelah undangan dibuka. Tambahkan potret pribadi untuk masing-masing mempelai jika diinginkan.</p>}
                   <input
                     type="file"
                     accept="image/*"
-                    aria-label="Foto sampul" onChange={handlePhotoChange}
+                    onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const file=e.dataTransfer.files[0];if(file?.type.startsWith('image/'))setCrop({file})}}
+                    aria-label="Foto sampul"  onChange={handlePhotoChange}
                     className="block w-full mt-1 text-xs border border-dashed rounded-xl p-3"
                   />
                 </div>
 
-                {config.theme==='musi' && (['groomPhoto','bridePhoto'] as const).map(field=>
+                {['royal','musi','joglo'].includes(config.theme) && (['groomPhoto','bridePhoto'] as const).map(field=>
                   <div key={field}>
                     <label className="block text-sm">Foto mempelai {field==='groomPhoto'?'pria':'wanita'}
                       <input type="file" accept="image/*" className="block w-full mt-1 text-xs border border-dashed rounded-xl p-3"
@@ -473,27 +523,14 @@ function Studio() {
                     </div>}
                   </div>)}
                 {photoFile && <button className="text-sm underline" onClick={()=>setCrop({file:photoFile})}>Potong lagi · {photoFile.name}</button>}
-                <div>
-                  <label className="text-xs font-semibold text-slate-500">Kutipan / Doa Pembuka</label>
-                  <textarea
-                    rows={2}
-                    value={config.quote}
-                    onChange={(e) => updateField('quote', e.target.value)}
-                    className="w-full mt-1 border rounded-xl px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* TAB 2 */}
-            {activeTab === 'couple' && (
-              <div className="space-y-4">
+          </div>}
+          {activeTab==='couple' && <div className='space-y-5'>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="bg-slate-50 p-4 rounded-xl border space-y-2">
                     <p className="text-xs font-bold text-indigo-600 uppercase">Mempelai Pria</p>
                     <input
                       type="text"
-                      value={config.groomName}
+                      aria-label="Nama mempelai pria" value={config.groomName}
                       onChange={(e) => updateField('groomName', e.target.value)}
                       className="w-full border rounded-lg px-3 py-2 text-sm bg-white"
                       placeholder="Nama Mempelai Pria"
@@ -510,7 +547,7 @@ function Studio() {
                     <p className="text-xs font-bold text-indigo-600 uppercase">Mempelai Wanita</p>
                     <input
                       type="text"
-                      value={config.brideName}
+                      aria-label="Nama mempelai wanita" value={config.brideName}
                       onChange={(e) => updateField('brideName', e.target.value)}
                       className="w-full border rounded-lg px-3 py-2 text-sm bg-white"
                       placeholder="Nama Mempelai Wanita"
@@ -524,13 +561,14 @@ function Studio() {
                     />
                   </div>
                 </div>
-
+          </div>}
+          {activeTab==='event' && <div className='space-y-5'>
                 <div className="border rounded-xl p-4 space-y-3">
                   <p className="text-sm font-bold">Acara 1 (Akad / Pemberkatan)</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
                       type="datetime-local"
-                      value={config.eventDate}
+                      aria-label="Tanggal dan waktu acara" value={config.eventDate}
                       onChange={(e) => updateField('eventDate', e.target.value)}
                       className="border rounded-lg px-3 py-2 text-sm"
                     />
@@ -575,12 +613,8 @@ function Studio() {
                   </div>
                   <MapLink address={config.resepsiLocation}/>
                 </div>
-              </div>
-            )}
-
-            {/* TAB 3: ALBUM & CERITA */}
-            {activeTab === 'gallery' && (
-              <div className="space-y-5">
+          </div>}
+          {activeTab==='gallery' && <div className='space-y-5'>
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-sm font-semibold">Album / Galeri Foto</label>
@@ -597,7 +631,8 @@ function Studio() {
                     type="file"
                     multiple
                     accept="image/*"
-                    onChange={handleGalleryUpload}
+                    aria-label="Tambah foto galeri" onChange={e=>{addPhotos(e.target.files);e.target.value=''}}
+                    onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();addPhotos(e.dataTransfer.files)}}
                     className="block w-full text-xs border border-dashed rounded-xl p-3 mb-3"
                   />
                   <div className="grid grid-cols-4 gap-2">
@@ -616,7 +651,17 @@ function Studio() {
                     ))}
                   </div>
                 </div>
-
+          </div>}
+          {activeTab==='story' && <div className='space-y-5'>
+                <div>
+                  <label className="text-xs font-semibold text-slate-500">Kutipan / Doa Pembuka</label>
+                  <textarea
+                    rows={2}
+                    value={config.quote}
+                    onChange={(e) => updateField('quote', e.target.value)}
+                    className="w-full mt-1 border rounded-xl px-3 py-2 text-sm"
+                  />
+                </div>
                 <div className="pt-4 border-t space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-sm font-semibold">Cerita Cinta (Love Story)</label>
@@ -658,12 +703,8 @@ function Studio() {
                     />
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* TAB 4: MUSIK, TAMU & HADIAH */}
-            {activeTab === 'extras' && (
-              <div className="space-y-5">
+          </div>}
+          {activeTab==='music' && <div className='space-y-5'>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <label className="text-sm font-semibold">Musik Latar Undangan</label>
@@ -695,7 +736,8 @@ function Studio() {
                       <Listen file={config.musicUrl?null:musicFile} url={config.musicUrl||''}/>}
                   </>}
                 </div>
-
+          </div>}
+          {activeTab==='rsvp' && <div className='space-y-5'>
                 <div className="pt-4 border-t space-y-2">
                   <label className="block text-sm font-semibold">
                     Dikirim Untuk Siapa? (Simulasi Nama Tamu)
@@ -703,14 +745,11 @@ function Studio() {
                   <input
                     type="text"
                     value={guestNamePreview}
-                    onChange={(e) => setGuestNamePreview(e.target.value)}
+                    onChange={e=>{const to=e.target.value;remember(old=>[...old.slice(-49),{key:'guest',from:guestNamePreview,to}]);redo([]);setGuestNamePreview(to);setShowCoverPreview(true)}}
                     className="w-full border rounded-xl px-3 py-2 text-sm"
                     placeholder="Bpk. Budi Santoso"
                   />
                 </div>
-
-                <div className="pt-4 border-t space-y-3">
-                  <div className="flex flex-col gap-2">
                     <label className="inline-flex items-center gap-2 text-sm">
                       <input
                         type="checkbox"
@@ -719,6 +758,8 @@ function Studio() {
                       />
                       Aktifkan Form RSVP & Ucapan
                     </label>
+          </div>}
+          {activeTab==='gift' && <div className='space-y-5'>
                     <label className="inline-flex items-center gap-2 text-sm">
                       <input
                         type="checkbox"
@@ -727,8 +768,6 @@ function Studio() {
                       />
                       Aktifkan Amplop Digital
                     </label>
-                  </div>
-
                   {config.showGift && <p className="text-xs">Demi privasi, data rekening tidak tersimpan di draf. Isi ulang setelah memuat ulang halaman.</p>}
                   {config.showGift && (
                     <div className="grid sm:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border">
@@ -755,21 +794,25 @@ function Studio() {
                       />
                     </div>
                   )}
-                </div>
-              </div>
-            )}
+          </div>}
           </div>
           <div className="step-end"><button disabled={!step} onClick={()=>go(step-1)}>Kembali</button>
-            <span>{step+1} dari 4</span>
-            {step<3?<button className="pine" onClick={()=>go(step+1)}>Lanjut →</button>:
+            <span>{complete}/{checks.length} wajib terisi</span>
+            {step<tabs.length-1?<button className="pine" onClick={()=>go(step+1)}>Lanjut →</button>:
               <button className="pine" disabled={loading} onClick={handlePublish}>{edit?'Simpan':'Terbitkan'}</button>}
           </div>
           </div>
         </section>
-        <aside className="monitor">
-          <div className="preview-bar"><small>Pratinjau langsung</small>{toggle}</div>
-          <div className="frame">{!full && preview}</div>
-          <p>Musik dapat dicoba di tab Pelengkap.</p>
+        <aside ref={monitor} className="monitor">
+          <div className="preview-bar"><small>Pratinjau langsung</small><button className="fold" onClick={()=>collapse(!compact)}>{compact?'Tampilkan':'Lipat'}</button>{toggle}</div>
+          <div className="frame" onClick={e=>{
+            if(!(e.target instanceof Element)||e.target.closest('a,button,select,textarea,input'))return;
+            const target=e.target;
+            const index=target.closest('.pengantin img')?1:target.closest('.pengantin')?2:
+              targets.findIndex(sel=>target.closest(sel));
+            if(index>=0)go(index);
+          }}>{!full && preview}</div>
+          <p>Klik bagian undangan untuk mengeditnya.</p>
         </aside>
       </main>
 

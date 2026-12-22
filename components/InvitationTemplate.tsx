@@ -6,6 +6,7 @@ import Image from 'next/image';
 import MapLink from './MapLink';
 import './joglo.css';
 import './musi.css';
+import AdatMotion from './AdatMotion';
 import { DEFAULT_PHOTO } from '@/lib/sample';
 import RoyalChapters, { RoyalFarewell } from './RoyalChapters';
 import RoyalScene, { RoyalAtmosphere } from './RoyalScene';
@@ -229,7 +230,7 @@ export default function InvitationTemplate({
         {!isOpened && (
           <div className="fixed inset-0 z-50 flex justify-center bg-black/80 overflow-auto">
             <div className="cover-panel w-full max-w-md relative flex flex-col justify-between items-center text-center px-6 py-8 text-white min-h-full h-fit">
-              {royal && <RoyalAtmosphere />}
+              {royal && <><RoyalAtmosphere /><AdatMotion theme={config.theme} /></>}
               {!royal && <Image fill unoptimized loading="eager"
                 src={config.coverPhoto}
                 alt="Cover"
@@ -242,6 +243,7 @@ export default function InvitationTemplate({
                   Undangan Pernikahan
                 </p>
                 <h1 className={`${config.font} text-5xl`}>{coupleShort}</h1>
+                {royal && <p className="cover-date">{formattedDate}</p>}
               </div>
 
               <div className="relative z-10 w-full my-6 space-y-4">
@@ -287,7 +289,7 @@ export default function InvitationTemplate({
 
         {isOpened && <div className="invitation-body">
         {joglo && <section className="garden-entry">
-          <RoyalAtmosphere/>
+          <RoyalAtmosphere/><AdatMotion theme={config.theme}/>
           <div><p>Hari Pernikahan</p><h2 className={config.font}>{coupleShort}</h2><span>{formattedDate}</span></div>
         </section>}
         {royal && !joglo && <RoyalScene names={coupleShort} date={formattedDate} font={config.font} />}
@@ -343,7 +345,7 @@ export default function InvitationTemplate({
 
           {/* Acara */}
           <div
-            className="rounded-2xl p-5 border shadow-sm space-y-4"
+            className="event-card rounded-2xl p-5 border shadow-sm space-y-4"
             style={{ backgroundColor: t.card, borderColor: t.border }}
           >
             <div>
@@ -405,7 +407,7 @@ export default function InvitationTemplate({
           {/* RSVP */}
           {config.showRsvp && (
             <div
-              className="rounded-2xl p-5 border shadow-sm text-left space-y-3"
+              className="rsvp-card rounded-2xl p-5 border shadow-sm text-left space-y-3"
               style={{ backgroundColor: t.card, borderColor: t.border }}
             >
               <p className="text-xs font-bold text-center uppercase tracking-wider opacity-80">
@@ -462,7 +464,7 @@ export default function InvitationTemplate({
           {/* Amplop Digital */}
           {config.showGift && (
             <div
-              className="rounded-2xl p-5 border shadow-sm space-y-2"
+              className="gift-card rounded-2xl p-5 border shadow-sm space-y-2"
               style={{ backgroundColor: t.card, borderColor: t.border }}
             >
               <p className="text-xs font-bold uppercase tracking-wider opacity-80">Amplop Digital</p>
