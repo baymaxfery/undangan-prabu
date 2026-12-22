@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
+import Image from 'next/image';
+import RoyalScene from './RoyalScene';
 import FloatingLeaves from '@/components/FloatingLeaves';
 
 export interface InvitationConfig {
-  theme: 'sage' | 'gold' | 'rose' | 'dark' | 'garden';
+  theme: keyof typeof THEMES;
   font: 'font-script' | 'font-serif-elegant' | 'font-modern';
   groomName: string;
   groomParents: string;
@@ -42,7 +44,8 @@ interface RsvpItem {
   message: string;
 }
 
-const THEMES = {
+export const THEMES = {
+  royal: { bg: '#fcf4df', text: '#39241c', card: '#fffaf0', border: '#d6b575', accent: '#713221' },
   sage: { bg: '#f3f6f4', text: '#2c3e35', card: '#ffffff', border: '#dbe4de', accent: '#5c7c67' },
   gold: { bg: '#fdfbf7', text: '#3d3122', card: '#ffffff', border: '#ede2cc', accent: '#b8860b' },
   rose: { bg: '#fff5f6', text: '#4a2c35', card: '#ffffff', border: '#f7dce1', accent: '#d46a7e' },
@@ -55,13 +58,17 @@ export default function InvitationTemplate({
   config,
   guestName,
   initialRsvps,
+  preview,
 }: {
+  preview?: { opened: boolean; open: () => void };
   invitationId: string;
   config: InvitationConfig;
   guestName: string;
   initialRsvps: RsvpItem[];
 }) {
-  const [isOpened, setIsOpened] = useState(false);
+  const [opened, setIsOpened] = useState(false);
+  const isOpened = preview?.opened ?? opened;
+  const royal = config.theme === 'royal';
   const [isPlaying, setIsPlaying] = useState(false);
   const [rsvps, setRsvps] = useState<RsvpItem[]>(initialRsvps);
   const [rsvpName, setRsvpName] = useState(guestName !== 'Bapak/Ibu/Saudara/i' ? guestName : '');
@@ -146,6 +153,7 @@ export default function InvitationTemplate({
   }
 
   function handleOpenInvitation() {
+    if (preview) return preview.open();
     setIsOpened(true);
     if (showMusic && !isPlaying) {
       startMusic();
@@ -154,7 +162,7 @@ export default function InvitationTemplate({
 
   async function handleRsvpSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!rsvpName.trim() || !message.trim()) return;
+    if (preview || !rsvpName.trim() || !message.trim()) return;
     setSending(true);
     const supabase = getSupabase();
 
@@ -186,34 +194,35 @@ export default function InvitationTemplate({
     : '';
 
   return (
-    <div className="min-h-screen flex justify-center bg-slate-200">
-      {config.musicMode === 'custom' && config.musicUrl && (
+    <div className={`flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'} ${royal ? 'prabu-royal' : 'bg-slate-200'}`}>
+      {!preview && config.musicMode === 'custom' && config.musicUrl && (
         <audio ref={audioRef} src={config.musicUrl} loop />
       )}
 
       <div
-        className="w-full max-w-md min-h-screen shadow-2xl relative overflow-hidden"
+        className={`w-full max-w-md shadow-2xl relative ${preview ? 'overflow-y-auto' : 'overflow-clip'}`}
         style={{ backgroundColor: t.bg, color: t.text }}
       >
         {config.theme === 'garden' && <FloatingLeaves fullScreen />}
         {/* Sampul Pembuka (Dikirim Untuk Siapa) */}
         {!isOpened && (
-          <div className="fixed inset-0 z-50 flex justify-center bg-black/80">
-            <div className="w-full max-w-md relative flex flex-col justify-between items-center text-center p-8 text-white">
-              <img
+          <div className="fixed inset-0 z-50 flex justify-center bg-black/80 overflow-auto">
+            <div className="cover-panel w-full max-w-md relative flex flex-col justify-between items-center text-center px-6 py-8 text-white min-h-full h-fit">
+              {!royal && <Image fill unoptimized loading="eager"
                 src={config.coverPhoto}
                 alt="Cover"
                 className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-black/60" />
-              <div className="relative z-10 mt-12">
+              />}
+              {!royal && <div className="absolute inset-0 bg-black/60" />}
+              <div className="relative z-10 mt-12 w-full">
+                {royal && <Image width={200} height={250} className="kayon w-auto" src="/kayon.svg" alt="" />}
                 <p className="text-xs uppercase tracking-[0.25em] opacity-85 mb-2">
                   Undangan Pernikahan
                 </p>
                 <h1 className={`${config.font} text-5xl`}>{coupleShort}</h1>
               </div>
 
-              <div className="relative z-10 w-full mb-8 space-y-4">
+              <div className="relative z-10 w-full my-6 space-y-4">
                 <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4">
                   <p className="text-xs opacity-80 mb-1">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
                   <p className="text-base font-bold">{guestName}</p>
@@ -231,7 +240,7 @@ export default function InvitationTemplate({
         )}
 
         {/* Tombol Musik Melayang */}
-        {isOpened && showMusic && (
+        {isOpened && !preview && showMusic && (
           <button
             onClick={() => (isPlaying ? stopMusic() : startMusic())}
             title={isPlaying ? 'Matikan Musik' : 'Putar Musik'}
@@ -254,19 +263,22 @@ export default function InvitationTemplate({
           </button>
         )}
 
-        {/* Hero */}
-        <div className="relative h-96 flex flex-col justify-end p-8 text-center text-white">
-          <img
+        {isOpened && <div className="invitation-body">
+        {royal && <RoyalScene names={coupleShort} date={formattedDate} font={config.font} />}
+        <div className="portrait relative min-h-96 flex flex-col justify-end p-8 text-center text-white">
+          <Image unoptimized width={800} height={1000}
             src={config.coverPhoto}
             alt="Mempelai"
             className="absolute inset-0 w-full h-full object-cover"
           />
+          {!royal && <>
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           <div className="relative z-10">
             <p className="text-xs uppercase tracking-[0.25em] opacity-90 mb-1">The Wedding Of</p>
             <h2 className={`${config.font} text-5xl leading-tight`}>{coupleShort}</h2>
             <p className="text-xs mt-2 opacity-90">{formattedDate}</p>
           </div>
+          </>}
         </div>
 
         {/* Isi Undangan */}
@@ -290,7 +302,7 @@ export default function InvitationTemplate({
           </div>
 
           {/* Mempelai */}
-          <div className="space-y-4 py-2">
+          <div className="couple space-y-4 py-2">
             <div>
               <div className="text-xl font-bold">{config.groomName}</div>
               <div className="text-xs opacity-70">{config.groomParents}</div>
@@ -330,7 +342,7 @@ export default function InvitationTemplate({
               <p className="text-xs font-bold text-center uppercase tracking-wider opacity-80">
                 Cerita Cinta
               </p>
-              <div className="border-l-2 border-current/20 pl-3 space-y-3">
+              <div className="story-line border-l-2 border-current/20 pl-3 space-y-3">
                 <div>
                   <p className="text-xs font-bold">{config.story1Title}</p>
                   <p className="text-[11px] opacity-75 mt-0.5">{config.story1Desc}</p>
@@ -347,9 +359,9 @@ export default function InvitationTemplate({
           {config.showGallery && galleryPhotos.length > 0 && (
             <div className="space-y-3">
               <p className="text-xs font-bold uppercase tracking-wider opacity-80">Galeri Momen</p>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="album grid grid-cols-2 gap-2.5">
                 {galleryPhotos.map((src, idx) => (
-                  <img
+                  <Image unoptimized width={500} height={500}
                     key={idx}
                     src={src}
                     alt={`Galeri ${idx + 1}`}
@@ -396,11 +408,11 @@ export default function InvitationTemplate({
                 />
                 <button
                   type="submit"
-                  disabled={sending}
+                  disabled={!!preview || sending}
                   style={{ backgroundColor: t.accent }}
                   className="w-full text-white text-xs py-2.5 rounded-lg font-semibold"
                 >
-                  {sending ? 'Mengirim...' : 'Kirim Ucapan'}
+                  {preview ? 'Pratinjau • pengiriman nonaktif' : sending ? 'Mengirim...' : 'Kirim Ucapan'}
                 </button>
               </form>
 
@@ -440,6 +452,7 @@ export default function InvitationTemplate({
 
           <p className="text-[11px] opacity-50 pt-4 pb-6">Undangan Prabu Digital</p>
         </div>
+        </div>}
       </div>
     </div>
   );

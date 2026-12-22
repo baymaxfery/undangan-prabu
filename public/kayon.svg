@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250">
+<defs>
+ <linearGradient id="g"><stop stop-color="#ae743c"/><stop offset=".48" stop-color="#fff0b1"/><stop offset="1" stop-color="#cf9045"/></linearGradient>
+ <g id="half" fill="none" stroke="url(#g)" stroke-width="2">
+  <path d="M100 3Q81 58 35 108Q-8 156 32 207L100 233M100 16Q82 66 42 111Q4 157 37 201L100 226"/>
+  <path d="M100 28Q83 78 47 116Q13 153 42 196L100 219" stroke-width="4" stroke-dasharray="1 4"/>
+  <path d="M99 44V244M99 89Q74 83 89 60Q90 78 99 78M98 123C95 91 67 84 65 110C63 127 88 124 81 110Q77 105 74 112M96 128Q71 146 61 121Q55 144 85 143M60 119Q34 143 51 156L74 148Q53 151 60 119"/>
+  <path d="M100 129Q81 158 36 164L50 173H100M100 144L67 163H100M56 174V194L100 210M64 174V191L100 203M80 197V180H100M88 199V185H100"/>
+  <circle cx="46" cy="184" r="5"/><circle cx="72" cy="183" r="3"/>
+ </g>
+</defs>
+<use href="#half"/><use href="#half" transform="translate(200) scale(-1 1)"/>
+<path fill="#ffe9a9" d="M100 76L110 97L100 118L90 97ZM100 144L105 160H95Z"/>
+</svg>

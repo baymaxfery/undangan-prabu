@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 // GANTI NOMOR WHATSAPP ANDA DI SINI (Awali dengan 62, contoh: 6281234567890)
@@ -32,7 +33,7 @@ const FEATURES = [
 
 const THEMES = [
   {
-    name: 'Minimalist Sage',
+    id: 'sage', name: 'Minimalist Sage',
     tag: 'Populer',
     bg: 'bg-[#f3f6f4]',
     accent: 'bg-[#5c7c67]',
@@ -40,7 +41,7 @@ const THEMES = [
     desc: 'Nuansa hijau sage yang lembut, bersih, dan menenangkan.',
   },
   {
-    name: 'Classic Gold',
+    id: 'gold', name: 'Classic Gold',
     tag: 'Elegan',
     bg: 'bg-[#fdfbf7]',
     accent: 'bg-[#b8860b]',
@@ -48,7 +49,7 @@ const THEMES = [
     desc: 'Kesan hangat dan klasik dengan sentuhan warna emas mewah.',
   },
   {
-    name: 'Romantic Rose',
+    id: 'rose', name: 'Romantic Rose',
     tag: 'Manis',
     bg: 'bg-[#fff5f6]',
     accent: 'bg-[#d46a7e]',
@@ -56,12 +57,20 @@ const THEMES = [
     desc: 'Nuansa merah muda lembut yang romantis dan modern.',
   },
   {
-    name: 'Luxury Dark',
+    id: 'dark', name: 'Luxury Dark',
     tag: 'Eksklusif',
     bg: 'bg-[#141417]',
     accent: 'bg-[#d4af37]',
     text: 'text-white',
     desc: 'Latar gelap elegan dengan aksen emas untuk tampilan premium.',
+  },
+  {
+    id: 'garden', name: 'Garden', tag: 'Alami', bg: 'bg-[#f4f8f2]',
+    text: 'text-[#243b29]', accent: 'bg-[#4a7c59]', desc: 'Hijau lembut dengan animasi daun berguguran.',
+  },
+  {
+    id: 'royal', name: 'Royal Javanese', tag: 'Baru', bg: 'bg-[#361710]',
+    text: 'text-[#ffe2a4]', accent: 'bg-[#eac580]', desc: 'Gunungan emas, motif kawung, dan potret berbingkai lengkung.',
   },
 ];
 
@@ -182,7 +191,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {THEMES.map((theme, idx) => (
               <div
                 key={idx}
@@ -190,6 +199,7 @@ export default function LandingPage() {
               >
                 <div className={`${theme.bg} ${theme.text} p-6 h-44 flex flex-col justify-between relative`}>
                   <span className="self-start text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full bg-white/80 text-slate-800">
+                    {theme.id === 'royal' && <Image width={115} height={144} src="/kayon.svg" alt="" className="absolute right-4 top-4 h-36" />}
                     {theme.tag}
                   </span>
                   <div>
@@ -205,7 +215,7 @@ export default function LandingPage() {
                     <p className="text-xs text-slate-500 mt-1">{theme.desc}</p>
                   </div>
                   <Link
-                    href="/editor"
+                    href={`/editor?theme=${theme.id}`}
                     className="block text-center w-full py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition"
                   >
                     Coba Tema Ini

@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import Image from 'next/image';
+import { useState, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { getSupabase } from '@/lib/supabase';
-import FloatingLeaves from '@/components/FloatingLeaves';
+import InvitationTemplate, { THEMES } from '@/components/InvitationTemplate';
 import type { InvitationConfig } from '@/components/InvitationTemplate';
 
 // GANTI NOMOR WHATSAPP ANDA DI SINI (Awali dengan 62, contoh: 6281234567890)
@@ -18,20 +20,18 @@ const DEFAULT_GALLERY = [
   'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=500&q=80',
 ];
 
-const THEMES = {
-  sage: { bg: '#f3f6f4', text: '#2c3e35', card: '#ffffff', accent: '#5c7c67' },
-  gold: { bg: '#fdfbf7', text: '#3d3122', card: '#ffffff', accent: '#b8860b' },
-  rose: { bg: '#fff5f6', text: '#4a2c35', card: '#ffffff', accent: '#d46a7e' },
-  dark: { bg: '#141417', text: '#f3f4f6', card: '#1f1f24', accent: '#d4af37' },
-  garden: { bg: '#f4f8f2', text: '#243b29', card: '#ffffff', accent: '#4a7c59' },
-};
-
 interface GalleryItem {
   url: string;
   file?: File;
 }
 
 export default function StudioEditorPage() {
+  return <Suspense fallback={<p>Memuat editor…</p>}><Studio /></Suspense>;
+}
+
+function Studio() {
+  const theme = useSearchParams().get('theme');
+  const keys = Object.keys(THEMES) as InvitationConfig['theme'][];
   const [activeTab, setActiveTab] = useState<'design' | 'couple' | 'gallery' | 'extras'>('design');
   const [slug, setSlug] = useState('andi-sinta');
   const [guestNamePreview, setGuestNamePreview] = useState('Bpk. Budi Santoso & Partner');
@@ -49,7 +49,7 @@ export default function StudioEditorPage() {
   const [guestLinkInput, setGuestLinkInput] = useState('Pak Budi');
 
   const [config, setConfig] = useState<InvitationConfig>({
-    theme: 'sage',
+    theme: keys.find(key => key === theme) ?? 'sage',
     font: 'font-script',
     groomName: 'Andi Pratama',
     groomParents: 'Putra dari Bpk. Hendra & Ibu Dewi',
@@ -162,8 +162,6 @@ export default function StudioEditorPage() {
     }
   }
 
-  const t = THEMES[config.theme];
-  const coupleShort = `${config.groomName.split(' ')[0]} & ${config.brideName.split(' ')[0]}`;
   const waHelpUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(
     'Halo Admin UndanganPrabu, saya sedang mencoba membuat undangan website.'
   )}`;
@@ -203,7 +201,7 @@ export default function StudioEditorPage() {
       <main className="max-w-6xl mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* PANEL KIRI: EDITOR 4 TAB */}
         <section className="lg:col-span-7 bg-white rounded-2xl border overflow-hidden h-fit">
-          <div className="flex overflow-x-auto border-b bg-slate-50 px-2 pt-2 gap-1">
+          <div className="grid grid-cols-2 xl:grid-cols-4 border-b bg-slate-50 px-2 pt-2 gap-1">
             {[
               { id: 'design', label: '1. Tema & Sampul' },
               { id: 'couple', label: '2. Mempelai & Acara' },
@@ -214,7 +212,7 @@ export default function StudioEditorPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`px-4 py-2.5 text-xs sm:text-sm rounded-t-xl whitespace-nowrap ${
+                className={`px-1 py-2.5 text-xs rounded-t-xl ${
                   activeTab === tab.id
                     ? 'border-b-2 border-indigo-600 text-indigo-600 bg-white font-semibold'
                     : 'text-slate-500 hover:text-slate-700 font-medium'
@@ -230,9 +228,9 @@ export default function StudioEditorPage() {
             {activeTab === 'design' && (
               <div className="space-y-5">
                 <div>
-                  <label className="block text-sm font-semibold mb-2">Pilih Tema Warna</label>
+                  <label className="block text-sm font-semibold mb-2">Pilih Tema</label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {(['sage', 'gold', 'rose', 'dark', 'garden'] as const).map((key) => (
+                    {keys.map((key) => (
                       <button
                         key={key}
                         type="button"
@@ -241,7 +239,8 @@ export default function StudioEditorPage() {
                           config.theme === key ? 'border-2 border-indigo-600 bg-indigo-50' : 'border-slate-200'
                         }`}
                       >
-                        Tema {key}
+                        <span className="inline-block rounded-full size-2 mr-1" style={{ background: THEMES[key].accent }} />
+                        {key === 'royal' ? 'Royal Javanese' : key}
                       </button>
                     ))}
                   </div>
@@ -410,7 +409,7 @@ export default function StudioEditorPage() {
                   <div className="grid grid-cols-4 gap-2">
                     {galleryItems.map((item, idx) => (
                       <div key={idx} className="relative aspect-square rounded-lg overflow-hidden border">
-                        <img src={item.url} alt="" className="w-full h-full object-cover" />
+                        <Image fill unoptimized src={item.url} alt="" className="w-full h-full object-cover" />
                         <button
                           type="button"
                           onClick={() => removeGalleryItem(idx)}
@@ -565,8 +564,8 @@ export default function StudioEditorPage() {
         </section>
 
         {/* PANEL KANAN: LIVE PREVIEW */}
-        <aside className="lg:col-span-5 flex flex-col items-center">
-          <div className="w-[340px] flex justify-between items-center mb-2">
+        <aside className="lg:col-span-5 min-w-0 flex flex-col items-center">
+          <div className="w-full max-w-[360px] flex justify-between items-center mb-2">
             <span className="text-xs font-semibold text-slate-500 uppercase">Live Preview</span>
             <button
               type="button"
@@ -577,73 +576,15 @@ export default function StudioEditorPage() {
             </button>
           </div>
 
-          <div
-            className="w-[340px] h-[620px] rounded-[36px] border-8 border-slate-900 overflow-y-auto shadow-xl relative"
-            style={{ backgroundColor: t.bg, color: t.text }}
-          >
-            {config.theme === 'garden' && <FloatingLeaves />}
-            {/* Sampul Pembuka Preview */}
-            {showCoverPreview && (
-              <div className="absolute inset-0 z-10 flex flex-col justify-between items-center text-center p-6 text-white">
-                <img src={photoPreview} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-black/60" />
-                <div className="relative z-10 mt-8">
-                  <p className="text-[10px] uppercase tracking-widest opacity-80">Undangan Pernikahan</p>
-                  <h2 className={`${config.font} text-4xl mt-1`}>{coupleShort}</h2>
-                </div>
-                <div className="relative z-10 w-full mb-6 space-y-3">
-                  <div className="bg-white/15 backdrop-blur-md border border-white/25 rounded-xl p-3">
-                    <p className="text-[10px] opacity-80">Kepada Yth:</p>
-                    <p className="text-xs font-bold">{guestNamePreview || 'Tamu Undangan'}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowCoverPreview(false)}
-                    style={{ backgroundColor: t.accent }}
-                    className="w-full py-2.5 rounded-full text-xs font-bold uppercase"
-                  >
-                    Buka Undangan
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Isi Undangan Preview */}
-            <div className="relative h-60 flex flex-col justify-end p-6 text-center text-white">
-              <img src={photoPreview} alt="Preview" className="absolute inset-0 w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-black/50" />
-              <div className="relative z-10">
-                <p className="text-[10px] uppercase tracking-widest">The Wedding Of</p>
-                <h2 className={`${config.font} text-3xl`}>{coupleShort}</h2>
-              </div>
-            </div>
-
-            <div className="p-5 text-center space-y-4">
-              <p className="text-xs italic opacity-80">{config.quote}</p>
-              <div className="p-4 rounded-xl border" style={{ backgroundColor: t.card }}>
-                <p className="font-bold text-sm">{config.groomName}</p>
-                <p className="text-[10px] opacity-60">{config.groomParents}</p>
-                <p className="text-xs opacity-60 my-1">&</p>
-                <p className="font-bold text-sm">{config.brideName}</p>
-                <p className="text-[10px] opacity-60">{config.brideParents}</p>
-              </div>
-
-              {(config.showGallery ?? true) && galleryItems.length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-xs font-bold uppercase opacity-70">Album Foto</p>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {galleryItems.map((item, idx) => (
-                      <img key={idx} src={item.url} alt="" className="w-full h-24 object-cover rounded-lg" />
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="p-4 rounded-xl border text-xs" style={{ backgroundColor: t.card }}>
-                <p className="font-bold mb-1">Lokasi Acara</p>
-                <p>{config.eventLocation}</p>
-              </div>
-            </div>
+          <div key={showCoverPreview ? 'cover' : 'body'}
+            className="w-full max-w-[360px] h-[620px] rounded-[36px] border-8 border-slate-900 overflow-hidden shadow-xl relative isolate [transform:translateZ(0)]">
+            <InvitationTemplate
+              preview={{ opened: !showCoverPreview, open: () => setShowCoverPreview(false) }}
+              invitationId=""
+              initialRsvps={[]}
+              guestName={guestNamePreview}
+              config={{ ...config, coverPhoto: photoPreview, galleryPhotos: galleryItems.map(item => item.url) }}
+            />
           </div>
         </aside>
       </main>
