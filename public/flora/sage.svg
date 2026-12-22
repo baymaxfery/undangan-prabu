@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 224">
+<defs>
+<linearGradient id="leaf">
+<stop stop-color="#223e2f"/>
+<stop offset=".55" stop-color="#657e43"/>
+<stop offset="1" stop-color="#c1ba69"/>
+</linearGradient>
+<linearGradient id="p" x2="0" y2="1">
+<stop stop-color="#f2f5ce"/>
+<stop offset=".5" stop-color="#bac79a"/>
+<stop offset="1" stop-color="#687957"/>
+</linearGradient>
+</defs>
+<path fill="none" stroke="#657139" stroke-width="2.4" d="M15 225Q78 113 60 16"/>
+<g transform="translate(61 26) rotate(5) scale(0.7)">
+<ellipse transform="rotate(-55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+<ellipse transform="rotate(55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+</g>
+<g transform="translate(60 52) rotate(5) scale(0.77)">
+<ellipse transform="rotate(-55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+<ellipse transform="rotate(55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+</g>
+<g transform="translate(57 78) rotate(5) scale(0.84)">
+<ellipse transform="rotate(-55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+<ellipse transform="rotate(55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+</g>
+<g transform="translate(52 104) rotate(5) scale(0.9099999999999999)">
+<ellipse transform="rotate(-55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+<ellipse transform="rotate(55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+</g>
+<g transform="translate(45 130) rotate(5) scale(0.98)">
+<ellipse transform="rotate(-55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+<ellipse transform="rotate(55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+</g>
+<g transform="translate(36 156) rotate(5) scale(1.05)">
+<ellipse transform="rotate(-55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+<ellipse transform="rotate(55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+</g>
+<g transform="translate(25 182) rotate(5) scale(1.12)">
+<ellipse transform="rotate(-55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+<ellipse transform="rotate(55)" cy="-17" rx="13" ry="19" fill="url(#p)" stroke="#d6e8d1"/>
+</g>
+<g transform="translate(68 67) rotate(8) scale(0.45)">
+<g transform="rotate(0) scale(1 1)">
+<path d="M0 1C-8-4-23-27-7-30Q0-34 7-30C22-26 10-5 0 1" fill="url(#p)" stroke="#fff5c7" stroke-opacity=".55" stroke-width=".55"/>
+<path d="M0 0Q-4-9-2-24M0-3L4-21M0-3L-7-17" stroke="#fffae4" stroke-width=".65" opacity=".45" fill="none"/>
+</g>
+<g transform="rotate(72) scale(1 1)">
+<path d="M0 1C-8-4-23-27-7-30Q0-34 7-30C22-26 10-5 0 1" fill="url(#p)" stroke="#fff5c7" stroke-opacity=".55" stroke-width=".55"/>
+<path d="M0 0Q-4-9-2-24M0-3L4-21M0-3L-7-17" stroke="#fffae4" stroke-width=".65" opacity=".45" fill="none"/>
+</g>
+<g transform="rotate(144) scale(1 1)">
+<path d="M0 1C-8-4-23-27-7-30Q0-34 7-30C22-26 10-5 0 1" fill="url(#p)" stroke="#fff5c7" stroke-opacity=".55" stroke-width=".55"/>
+<path d="M0 0Q-4-9-2-24M0-3L4-21M0-3L-7-17" stroke="#fffae4" stroke-width=".65" opacity=".45" fill="none"/>
+</g>
+<g transform="rotate(216) scale(1 1)">
+<path d="M0 1C-8-4-23-27-7-30Q0-34 7-30C22-26 10-5 0 1" fill="url(#p)" stroke="#fff5c7" stroke-opacity=".55" stroke-width=".55"/>
+<path d="M0 0Q-4-9-2-24M0-3L4-21M0-3L-7-17" stroke="#fffae4" stroke-width=".65" opacity=".45" fill="none"/>
+</g>
+<g transform="rotate(288) scale(1 1)">
+<path d="M0 1C-8-4-23-27-7-30Q0-34 7-30C22-26 10-5 0 1" fill="url(#p)" stroke="#fff5c7" stroke-opacity=".55" stroke-width=".55"/>
+<path d="M0 0Q-4-9-2-24M0-3L4-21M0-3L-7-17" stroke="#fffae4" stroke-width=".65" opacity=".45" fill="none"/>
+</g>
+<circle r="5" fill="#8c491b"/>
+<g transform="translate(0 0) rotate(0) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<g transform="translate(0 0) rotate(32.73) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<g transform="translate(0 0) rotate(65.46) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<g transform="translate(0 0) rotate(98.19) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<g transform="translate(0 0) rotate(130.92) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<g transform="translate(0 0) rotate(163.64999999999998) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<g transform="translate(0 0) rotate(196.38) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<g transform="translate(0 0) rotate(229.10999999999999) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<g transform="translate(0 0) rotate(261.84) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<g transform="translate(0 0) rotate(294.57) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<g transform="translate(0 0) rotate(327.29999999999995) scale(1)">
+<circle cy="-4" r="1.65" fill="#ffcf56"/>
+</g>
+<circle r="2.5" fill="#ffeb97"/>
+</g>
+</svg>

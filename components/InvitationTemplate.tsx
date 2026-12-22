@@ -7,6 +7,7 @@ import MapLink from './MapLink';
 import './joglo.css';
 import './musi.css';
 import './regional.css';
+import './flora.css';
 import AdatMotion from './AdatMotion';
 import { DEFAULT_PHOTO } from '@/lib/sample';
 import RoyalChapters, { RoyalFarewell } from './RoyalChapters';
@@ -221,7 +222,7 @@ export default function InvitationTemplate({
     : '';
 
   return (
-    <div className={`flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'} ${regional ? 'prabu-royal joglo regional '+config.theme : musi ? 'prabu-royal joglo musi' : joglo ? 'prabu-royal joglo' : royal ? 'prabu-royal' : 'bg-slate-200'}`}>
+    <div className={`flowers-${config.theme} flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'} ${regional ? 'prabu-royal joglo regional '+config.theme : musi ? 'prabu-royal joglo musi' : joglo ? 'prabu-royal joglo' : royal ? 'prabu-royal' : 'bg-slate-200'}`}>
       {!preview && config.musicMode === 'custom' && config.musicUrl && (
         <audio ref={audioRef} src={config.musicUrl} loop />
       )}
@@ -242,6 +243,7 @@ export default function InvitationTemplate({
                 className="absolute inset-0 w-full h-full object-cover"
               />}
               {!royal && <div className="absolute inset-0 bg-black/60" />}
+              {!royal && <span aria-hidden="true" className="flora-frame" />}
               <div className="relative z-10 mt-12 w-full">
                 {royal && !joglo && <Image width={200} height={250} className="kayon w-auto" src="/kayon.svg" alt="" />}
                 <p className="text-xs uppercase tracking-[0.25em] opacity-85 mb-2">
@@ -306,6 +308,7 @@ export default function InvitationTemplate({
           />
           {!royal && <>
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+          <span aria-hidden="true" className="flora-frame" />
           <div className="relative z-10">
             <p className="text-xs uppercase tracking-[0.25em] opacity-90 mb-1">The Wedding Of</p>
             <h2 className={`${config.font} text-5xl leading-tight`}>{coupleShort}</h2>
