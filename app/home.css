@@ -8,7 +8,7 @@
 .beranda header .wrap {height:80px}
 .signature {display:flex;align-items:center;font:600 28px var(--elegant);letter-spacing:-1px}
 .signature b {color:var(--ochre)}
-.signature span {width:32px;height:44px;background:url(/kayon.svg) center/contain no-repeat;filter:brightness(.63);margin-right:8px}
+.signature span {width:32px;height:44px;background:url(/prabu.svg) center/contain no-repeat;margin-right:8px}
 .beranda header nav {display:flex;gap:36px;font-size:14px;font-weight:500}
 .beranda header nav a:hover,.beranda footer a:hover {color:var(--ochre)}
 .beranda button {cursor:pointer}

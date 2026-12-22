@@ -1,3 +1,4 @@
+import { site } from '@/lib/site';
 import { cache } from 'react';
 import { DEFAULT_PHOTO } from '@/lib/sample';
 import { notFound } from 'next/navigation';
@@ -19,7 +20,6 @@ const loadInvitation = cache(async (slug: string) => {
   return data;
 });
 
-const site = 'https://undanganprabu.my.id';
 
 function publicPhoto(value?: string) {
   if (!value || !URL.canParse(value)) return;

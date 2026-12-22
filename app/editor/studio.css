@@ -7,7 +7,7 @@
 .studio-head>div a {margin-right:15px}
 .wordmark {font:600 28px var(--elegant);letter-spacing:-1px}
 .wordmark b {color:var(--copper)}
-.wordmark:before {content:'';display:inline-block;width:30px;height:37px;background:center/contain url(/kayon.svg) no-repeat;filter:brightness(.58);vertical-align:middle;margin-right:7px}
+.wordmark:before {content:'';display:inline-block;width:30px;height:37px;background:center/contain url(/prabu.svg) no-repeat;vertical-align:middle;margin-right:7px}
 .studio .pine,.outline-preview {background:var(--pine);border:1px solid var(--pine);color:#fff;border-radius:30px;font-size:14px;padding:10px 22px;font-weight:600}
 .outline-preview {background:transparent;color:var(--pine)}
 .studio .pine:hover {background:#27594a}

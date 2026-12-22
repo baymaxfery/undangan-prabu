@@ -141,3 +141,12 @@
     font-size: 13px;
   }
 }
+.customer header > a::before {
+  content: "";
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  background: url(/prabu.svg) center/contain no-repeat;
+  vertical-align: middle;
+  margin-right: .3em;
+}

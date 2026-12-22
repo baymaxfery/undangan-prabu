@@ -17,7 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "UndanganPrabu",
+  title: "Undangan Prabu",
+  applicationName: "Undangan Prabu",
+  robots: { index: false },
   description: "Undangan pernikahan digital",
 };
 
