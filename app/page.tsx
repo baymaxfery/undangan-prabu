@@ -1,303 +1,128 @@
-import Image from 'next/image';
+'use client';
+
 import Link from 'next/link';
+import { useRef, useState } from 'react';
+import InvitationTemplate, { THEMES, type InvitationConfig } from '@/components/InvitationTemplate';
+import { RoyalAtmosphere } from '@/components/RoyalScene';
+import { sample, DEFAULT_GALLERY, DEFAULT_PHOTO } from '@/lib/sample';
+import './home.css';
 
-// GANTI NOMOR WHATSAPP ANDA DI SINI (Awali dengan 62, contoh: 6281234567890)
-const ADMIN_WHATSAPP = '6282282948311';
-
-const FEATURES = [
-  {
-    title: 'Kustomisasi Sendiri (Live)',
-    desc: 'Ubah tema, huruf, foto, dan teks acara secara langsung dengan tampilan pratinjau HP real-time.',
-  },
-  {
-    title: 'Nama Tamu Tanpa Batas',
-    desc: 'Buat link khusus dengan nama setiap tamu undangan Anda secara otomatis (?to=Nama+Tamu).',
-  },
-  {
-    title: 'Album Foto & Cerita Cinta',
-    desc: 'Tampilkan momen foto pre-wedding dan perjalanan kisah cinta Anda dalam tata letak elegan.',
-  },
-  {
-    title: 'Musik Latar Sendiri',
-    desc: 'Pilih melodi bawaan atau unggah lagu MP3 favorit Anda agar otomatis berputar saat dibuka.',
-  },
-  {
-    title: 'RSVP & Ucapan Online',
-    desc: 'Tamu dapat mengonfirmasi kehadiran dan mengirim doa langsung yang tersimpan rapi.',
-  },
-  {
-    title: 'Amplop Digital',
-    desc: 'Tampilkan nomor rekening bank atau e-wallet dengan tombol salin instan untuk tamu.',
-  },
+type Theme = InvitationConfig['theme'];
+const collection: {id:Theme; name:string; art:string; group:string}[] = [
+  {id:'royal',name:'Royal Javanese',art:'/pendopo.webp',group:'Tradisional'},
+  {id:'sage',name:'Minimalist Sage',art:DEFAULT_GALLERY[2],group:'Natural'},
+  {id:'gold',name:'Classic Gold',art:DEFAULT_PHOTO,group:'Klasik'},
+  {id:'garden',name:'Garden',art:DEFAULT_GALLERY[1],group:'Natural'},
+  {id:'rose',name:'Romantic Rose',art:DEFAULT_GALLERY[0],group:'Klasik'},
+  {id:'dark',name:'Luxury Dark',art:DEFAULT_GALLERY[3],group:'Klasik'},
 ];
-
-const THEMES = [
-  {
-    id: 'sage', name: 'Minimalist Sage',
-    tag: 'Populer',
-    bg: 'bg-[#f3f6f4]',
-    accent: 'bg-[#5c7c67]',
-    text: 'text-[#2c3e35]',
-    desc: 'Nuansa hijau sage yang lembut, bersih, dan menenangkan.',
-  },
-  {
-    id: 'gold', name: 'Classic Gold',
-    tag: 'Elegan',
-    bg: 'bg-[#fdfbf7]',
-    accent: 'bg-[#b8860b]',
-    text: 'text-[#3d3122]',
-    desc: 'Kesan hangat dan klasik dengan sentuhan warna emas mewah.',
-  },
-  {
-    id: 'rose', name: 'Romantic Rose',
-    tag: 'Manis',
-    bg: 'bg-[#fff5f6]',
-    accent: 'bg-[#d46a7e]',
-    text: 'text-[#4a2c35]',
-    desc: 'Nuansa merah muda lembut yang romantis dan modern.',
-  },
-  {
-    id: 'dark', name: 'Luxury Dark',
-    tag: 'Eksklusif',
-    bg: 'bg-[#141417]',
-    accent: 'bg-[#d4af37]',
-    text: 'text-white',
-    desc: 'Latar gelap elegan dengan aksen emas untuk tampilan premium.',
-  },
-  {
-    id: 'garden', name: 'Garden', tag: 'Alami', bg: 'bg-[#f4f8f2]',
-    text: 'text-[#243b29]', accent: 'bg-[#4a7c59]', desc: 'Hijau lembut dengan animasi daun berguguran.',
-  },
-  {
-    id: 'royal', name: 'Royal Javanese', tag: 'Baru', bg: 'bg-[#361710]',
-    text: 'text-[#ffe2a4]', accent: 'bg-[#eac580]', desc: 'Gunungan emas, motif kawung, dan potret berbingkai lengkung.',
-  },
+const questions = [
+  ['Kapan undangan bisa dibagikan?', 'Setelah undangan berhasil disimpan, tautannya langsung bisa dibuka. Cek dulu nama, waktu, dan lokasi sebelum membagikannya.'],
+  ['Bagaimana cara menyapa setiap tamu dengan namanya?', 'Setelah membuat undangan, masukkan nama tamu di kolom tautan, lalu salin dan kirim lewat WhatsApp. Ulangi untuk tamu berikutnya.'],
+  ['Bisa pakai musik dan foto sendiri?', 'Bisa. Unggah foto sampul dan album di editor. Di bagian Musik, pilih lagu MP3 sendiri atau gunakan melodi bawaan. Demo di sini tanpa suara.'],
+  ['Apakah tamu perlu memasang aplikasi?', 'Cukup buka tautan di browser HP atau komputer. Tamu bisa mengirim ucapan dan konfirmasi kehadiran jika fitur RSVP diaktifkan.'],
 ];
+const admin='https://wa.me/6282282948311?text=Halo%20Admin%20UndanganPrabu%2C%20saya%20ingin%20bertanya%20tentang%20undangan.';
+const editor=(id:Theme)=>'/editor?theme='+id;
 
-export default function LandingPage() {
-  const waUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(
-    'Halo Admin UndanganPrabu, saya ingin bertanya seputar pembuatan undangan website.'
-  )}`;
+function Arrow(){
+  return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg>;
+}
 
-  return (
-    <div className="min-h-screen bg-white text-slate-800 flex flex-col">
-      {/* NAVBAR */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="font-bold text-xl tracking-tight text-slate-900">
-            Undangan<span className="text-indigo-600">Prabu</span>
-          </Link>
+function Brand(){
+  return <a className="signature" href="#awal"><span aria-hidden="true"/>Undangan<b>Prabu</b></a>;
+}
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
-            <a href="#fitur" className="hover:text-indigo-600 transition">Fitur</a>
-            <a href="#tema" className="hover:text-indigo-600 transition">Pilihan Tema</a>
-            <a href="#harga" className="hover:text-indigo-600 transition">Harga</a>
-            <a href="#faq" className="hover:text-indigo-600 transition">FAQ</a>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-block text-xs font-semibold text-slate-600 hover:text-emerald-600 px-3 py-2"
-            >
-              Tanya Admin
-            </a>
-            <Link
-              href="/editor"
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm"
-            >
-              Buat Undangan
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50/70 via-white to-white pt-16 pb-20 px-4">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
-          <span className="inline-flex items-center gap-2 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3.5 py-1.5 rounded-full">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Promo Masa Uji Coba: Buat Undangan Gratis!
-          </span>
-
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-            Desain Sendiri Undangan Website Anda dalam{' '}
-            <span className="text-indigo-600">Hitungan Menit</span>
-          </h1>
-
-          <p className="text-sm sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Tidak perlu tunggu lama atau jago desain. Pilih tema favorit, unggah foto & musik sendiri, lihat hasilnya langsung, dan bagikan ke WhatsApp dengan nama tamu otomatis.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link
-              href="/editor"
-              className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-7 py-3.5 rounded-2xl shadow-lg shadow-indigo-600/20 transition text-sm"
-            >
-              Mulai Desain Sekarang (Gratis)
-            </Link>
-            <a
-              href="#tema"
-              className="w-full sm:w-auto bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold px-7 py-3.5 rounded-2xl transition text-sm"
-            >
-              Lihat Pilihan Tema
-            </a>
-          </div>
-
-          <div className="pt-6 flex flex-wrap justify-center gap-6 text-xs text-slate-500 font-medium">
-            <span>✓ Langsung Aktif Seketika</span>
-            <span>✓ Tanpa Install Aplikasi</span>
-            <span>✓ Unlimited Nama Tamu</span>
-          </div>
-        </div>
-      </section>
-
-      {/* FITUR UNGGULAN */}
-      <section id="fitur" className="py-16 px-4 bg-white border-t border-slate-100">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Semua Fitur Lengkap dalam Satu Tempat</h2>
-            <p className="text-sm text-slate-500 mt-2">
-              Atur sendiri bagian mana yang ingin ditampilkan atau disembunyikan sesuai kebutuhan acara Anda.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {FEATURES.map((item, idx) => (
-              <div
-                key={idx}
-                className="p-6 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:shadow-md transition space-y-2"
-              >
-                <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">
-                  {idx + 1}
-                </div>
-                <h3 className="font-bold text-slate-900">{item.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PILIHAN TEMA */}
-      <section id="tema" className="py-16 px-4 bg-slate-50 border-t border-slate-100">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center max-w-xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Pilihan Tema Elegan</h2>
-            <p className="text-sm text-slate-500 mt-2">
-              Semua tema sudah responsif dan tampil rapi saat dibuka melalui WhatsApp di HP tamu Anda.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {THEMES.map((theme, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition"
-              >
-                <div className={`${theme.bg} ${theme.text} p-6 h-44 flex flex-col justify-between relative`}>
-                  <span className="self-start text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full bg-white/80 text-slate-800">
-                    {theme.id === 'royal' && <Image width={115} height={144} src="/kayon.svg" alt="" className="absolute right-4 top-4 h-36" />}
-                    {theme.tag}
-                  </span>
-                  <div>
-                    <p className="text-[10px] uppercase tracking-widest opacity-70">The Wedding Of</p>
-                    <p className="font-script text-3xl mt-1">Andi & Sinta</p>
-                  </div>
-                  <div className={`w-8 h-1.5 rounded-full ${theme.accent}`} />
-                </div>
-
-                <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-bold text-slate-900">{theme.name}</h3>
-                    <p className="text-xs text-slate-500 mt-1">{theme.desc}</p>
-                  </div>
-                  <Link
-                    href={`/editor?theme=${theme.id}`}
-                    className="block text-center w-full py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition"
-                  >
-                    Coba Tema Ini
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* HARGA */}
-      <section id="harga" className="py-16 px-4 bg-white border-t border-slate-100">
-        <div className="max-w-lg mx-auto bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-8 shadow-xl text-center space-y-5">
-          <span className="inline-block text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full">
-            Penawaran Terbatas
-          </span>
-          <h2 className="text-2xl font-bold">Paket Undangan Lengkap</h2>
-          <div>
-            <p className="text-sm text-slate-400 line-through">Rp 99.000</p>
-            <p className="text-4xl font-extrabold text-emerald-400 mt-1">GRATIS</p>
-            <p className="text-xs text-slate-300 mt-1">Khusus selama masa uji coba publik</p>
-          </div>
-
-          <ul className="text-xs sm:text-sm text-slate-200 space-y-2.5 text-left bg-white/5 rounded-2xl p-5 border border-white/10">
-            <li>✓ Kustomisasi semua tema & huruf</li>
-            <li>✓ Upload foto sampul, album galeri & lagu MP3</li>
-            <li>✓ Kirim ke nama tamu tanpa batas</li>
-            <li>✓ Form RSVP, ucapan doa & amplop digital</li>
-            <li>✓ Link aktif instan setelah dibuat</li>
-          </ul>
-
-          <Link
-            href="/editor"
-            className="block w-full py-3.5 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm transition shadow-lg"
-          >
-            Buat Undangan Gratis Sekarang
-          </Link>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="py-16 px-4 bg-slate-50 border-t border-slate-100">
-        <div className="max-w-3xl mx-auto space-y-4">
-          <h2 className="text-2xl font-bold text-slate-900 text-center mb-8">Pertanyaan yang Sering Diajukan</h2>
-          {[
-            {
-              q: 'Apakah link undangan langsung aktif setelah dibuat?',
-              a: 'Ya! Begitu Anda menekan tombol Buat Gratis Sekarang di halaman editor, link undangan Anda langsung aktif detik itu juga dan siap disebar.',
-            },
-            {
-              q: 'Bagaimana cara mengirim undangan dengan nama tamu berbeda-beda?',
-              a: 'Setelah undangan selesai dibuat, tersedia kotak ketik nama tamu yang otomatis membuatkan link khusus (contoh: ?to=Pak+Budi) tinggal klik Salin Link.',
-            },
-            {
-              q: 'Apakah bisa memakai foto dan lagu sendiri?',
-              a: 'Bisa. Anda dapat mengunggah foto sampul, beberapa foto album pre-wedding, serta file musik MP3 langsung dari HP atau laptop Anda.',
-            },
-          ].map((faq, idx) => (
-            <div key={idx} className="bg-white p-5 rounded-2xl border border-slate-200">
-              <h3 className="font-bold text-sm text-slate-900">{faq.q}</h3>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">{faq.a}</p>
+export default function LandingPage(){
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [theme,setTheme]=useState<Theme>('royal');
+  const [opened,setOpened]=useState(false);
+  const [filter,setFilter]=useState('Semua');
+  const [menu,setMenu]=useState(false);
+  function demo(id:Theme){
+    setTheme(id);
+    setOpened(false);
+    dialog.current?.showModal();
+  }
+  return <div className="beranda" id="awal">
+    <header><div className="wrap">
+      <Brand/>
+      <nav data-open={menu} id="menu-prabu" onClick={()=>setMenu(false)}>
+        <a href="#tema">Koleksi Tema</a><a href="#fitur">Cara Kerja</a>
+        <a href="#harga">Harga</a><a href="#faq">FAQ</a>
+      </nav>
+      <Link className="pill" href="/editor">Buat Undangan <span><Arrow/></span></Link>
+      <button className="toggle" aria-label="Menu" aria-expanded={menu} aria-controls="menu-prabu" onClick={()=>setMenu(!menu)}>{menu?'×':'☰'}</button>
+    </div></header>
+    <main>
+      <section className="landscape">
+        <div className="panorama"/>
+        <div className="wrap introduction">
+          <div className="words">
+            <small>Undangan pernikahan digital</small>
+            <h1>Hari istimewa,<br/><em>kisah berdua.</em></h1>
+            <p>Rangkai foto, musik, dan cerita kalian dalam satu undangan. Sapa setiap tamu dengan namanya lewat WhatsApp.</p>
+            <div className="actions">
+              <a className="pill" href="#tema">Pilih Tema Gratis <span>↓</span></a>
+              <button className="watch" onClick={()=>demo('royal')}><i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 1 11 6 2 11Z"/></svg></i>Lihat Demo</button>
             </div>
-          ))}
+          </div>
+          <div className="stage">
+            <button className="handset" onClick={()=>demo('royal')} aria-label="Buka demo Royal Javanese">
+              <div className="screen">
+                <span className="paint"/><span className="dusk"/>
+                <span className="phone-type">THE WEDDING OF<strong>Andi &amp; Sinta</strong>20 · 12 · 2026</span>
+                <RoyalAtmosphere/>
+                <span className="open-label">Buka Undangan</span>
+              </div>
+            </button>
+          </div>
         </div>
       </section>
-
-      {/* FOOTER */}
-      <footer className="mt-auto bg-white border-t border-slate-200 py-8 px-4 text-center space-y-3">
-        <p className="font-bold text-slate-900">
-          Undangan<span className="text-indigo-600">Prabu</span>
-        </p>
-        <p className="text-xs text-slate-500">
-          Butuh bantuan atau ingin konsultasi?{' '}
-          <a href={waUrl} target="_blank" rel="noreferrer" className="text-emerald-600 font-semibold hover:underline">
-            Hubungi Admin via WhatsApp
-          </a>
-        </p>
-        <p className="text-[11px] text-slate-400">
-          &copy; {new Date().getFullYear()} UndanganPrabu. Semua hak cipta dilindungi.
-        </p>
-      </footer>
-    </div>
-  );
+      <section className="wrap shelf" id="tema">
+        <small>Koleksi tema</small>
+        <h2>Pilih gaya <em>kalian</em></h2>
+        <div className="filters">{['Semua','Tradisional','Natural','Klasik'].map(group=>
+          <button key={group} aria-pressed={filter===group} onClick={()=>setFilter(group)}>{group}</button>)}</div>
+        <div className="catalog">{collection.filter(t=>filter==='Semua'||t.group===filter).map(t=>
+          <article key={t.id}>
+            <button className="swatch" style={{background:THEMES[t.id].bg,color:THEMES[t.id].text}} onClick={()=>demo(t.id)} aria-label={'Demo '+t.name}>
+              <span style={{backgroundImage:'url('+t.art+')'}}/>
+              <strong>Andi &amp; Sinta</strong>
+              <i>20　·　12　·　2026</i>
+            </button>
+            <h3>{t.name}</h3>
+            <div><button onClick={()=>demo(t.id)}>Lihat demo</button><Link href={editor(t.id)}>Pakai tema <Arrow/></Link></div>
+          </article>)}</div>
+      </section>
+      <section className="steps" id="fitur"><div className="wrap">
+        <div className="vista" aria-hidden="true"><RoyalAtmosphere/></div>
+        <div><small>Cara kerja</small><h2>Dari cerita ke <em>undangan</em></h2>
+          {[
+            ['Pilih tema','Buka demo dan lihat undangan dari sisi tamu.'],
+            ['Isi detail acara','Tambahkan foto, cerita, musik, jadwal akad, dan resepsi. Aktifkan RSVP atau amplop digital sesuai kebutuhan.'],
+            ['Bagikan tautan','Periksa pratinjau, terbitkan, lalu kirim tautan pribadi ke setiap tamu.']
+          ].map(([title,desc],i)=><article key={title}><b>0{i+1}</b><div><h3>{title}</h3><p>{desc}</p></div></article>)}
+        </div>
+      </div></section>
+      <div className="wrap info">
+        <section id="harga"><small>Harga</small><h2>Gratis <em>selama uji coba</em></h2>
+          <p>Semua tema, album foto, musik, RSVP, dan tautan untuk tamu tanpa batas sudah termasuk.</p>
+          <Link className="pill" href="/editor">Buat Undangan <span><Arrow/></span></Link>
+        </section>
+        <section id="faq"><small>FAQ</small><h2>Sering <em>ditanyakan</em></h2>
+          {questions.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        </section>
+      </div>
+    </main>
+    <footer className="wrap"><Brand/><a href={admin} target="_blank" rel="noreferrer">Tanya admin via WhatsApp <Arrow/></a></footer>
+    <dialog ref={dialog} aria-label="Demo undangan" onClose={()=>setOpened(false)}>
+      <div className="toolbar"><b>{collection.find(t=>t.id===theme)?.name}</b><button onClick={()=>dialog.current?.close()} aria-label="Tutup demo">×</button></div>
+      <div className="sample" key={theme+opened}>
+        <InvitationTemplate config={{...sample,theme}} guestName="Tamu Istimewa" invitationId="" initialRsvps={[]} preview={{opened,open:()=>setOpened(true)}}/>
+      </div>
+      <div className="toolbar"><button onClick={()=>setOpened(!opened)}>{opened?'Lihat sampul':'Lihat isi'}</button>
+        <Link href={editor(theme)} className="pill" onClick={()=>dialog.current?.close()}>Pakai tema <Arrow/></Link></div>
+    </dialog>
+  </div>;
 }
