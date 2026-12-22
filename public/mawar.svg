@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 94 210">
+<defs>
+ <linearGradient id="green" x2=".8" y2="1"><stop stop-color="#b2ae61"/><stop offset=".5" stop-color="#627339"/><stop offset="1" stop-color="#263d28"/></linearGradient>
+ <radialGradient id="red"><stop stop-color="#570e1d"/><stop offset=".74" stop-color="#ab2534"/><stop offset="1" stop-color="#e57667"/></radialGradient>
+ <g id="leaf"><path d="M0 0Q-15-24 22-42Q30-7 0 0" fill="url(#green)" stroke="#414528"/><path d="M0 0L21-40M7-14L6-24M10-19L19-23" fill="none" stroke="#e4ca84" stroke-width=".8"/></g>
+ <g id="rose" fill="url(#red)" stroke="#681929" stroke-width=".8">
+  <path d="M-27 2Q-32-15-18-17Q-12-31 3-25Q20-28 21-14Q34-9 26 7Q29 22 10 23Q-3 33-16 21Q-29 19-27 2"/>
+  <path d="M-24-5Q-10-19 2-11Q10-22 21-12Q26 3 10 16Q-15 23-24-5"/>
+  <path d="M-20 14Q-22 1-6-2Q-2-17 13-15Q23-1 12 9Q6 25-20 14"/>
+  <path d="M-16-8Q-6-21 5-10Q18-7 12 3Q-7 20-16-8"/>
+  <path d="M-10 5Q-6-10 7-6Q11 5 0 7Q-8 5-1-2L4 1" stroke="#ee8c75"/>
+ </g>
+ <g id="bloom" fill="#fff5d7" stroke="#c39454" stroke-width=".6"><ellipse rx="4" ry="11"/><ellipse rx="4" ry="11" transform="rotate(60)"/><ellipse rx="4" ry="11" transform="rotate(120)"/><circle r="3" fill="#d69731"/></g>
+</defs>
+<path d="M-5 212Q58 142 31 36M23 166Q16 121 68 68M36 121Q2 103 8 61" fill="none" stroke="#5b542c" stroke-width="3"/>
+<use href="#leaf" transform="translate(29 60) rotate(-51)"/>
+<use href="#leaf" transform="translate(37 76) rotate(11)"/>
+<use href="#leaf" transform="translate(31 112) rotate(-79)"/>
+<use href="#leaf" transform="translate(37 128) rotate(39)"/>
+<use href="#leaf" transform="translate(12 183) rotate(48)"/>
+<use href="#leaf" transform="translate(15 168) rotate(-55)"/>
+<use href="#rose" transform="translate(30 30) scale(.7)"/>
+<use href="#bloom" transform="translate(65 65)"/>
+<use href="#bloom" transform="translate(76 83) scale(.74)"/>
+<use href="#rose" transform="translate(34 95) rotate(38)"/>
+<use href="#bloom" transform="translate(48 139)"/>
+<use href="#rose" transform="translate(12 152) scale(.74)"/>
+</svg>
