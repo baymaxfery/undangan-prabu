@@ -1,4 +1,4 @@
-.royal-inside {background:#fff3dc;color:#4b2419}
+.royal-inside {overflow-x:clip;background:#fff3dc;color:#4b2419}
 .royal-inside :is(h3,h4,em,blockquote,strong) {font-family:var(--elegant),serif}
 .royal-inside h3 {font:400 39px/1.24 var(--script),serif}
 .royal-inside small {display:block;font:600 10px/1.7 var(--modern),sans-serif;letter-spacing:.2em;text-transform:uppercase}
