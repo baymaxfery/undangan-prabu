@@ -1,3 +1,5 @@
+import { cache } from 'react';
+import { DEFAULT_PHOTO } from '@/lib/sample';
 import { notFound } from 'next/navigation';
 import { getSupabase } from '@/lib/supabase';
 import InvitationTemplate from '@/components/InvitationTemplate';
@@ -10,24 +12,49 @@ type Props = {
   searchParams: Promise<{ to?: string }>;
 };
 
+const loadInvitation = cache(async (slug: string) => {
+  const { data, error } = await getSupabase().from('invitations')
+    .select('id,status,config').eq('slug', slug).maybeSingle();
+  if (error) throw new Error('Undangan gagal dimuat');
+  return data;
+});
+
+const site = 'https://undanganprabu.my.id';
+
+function publicPhoto(value?: string) {
+  if (!value || !URL.canParse(value)) return;
+  const url = new URL(value);
+  if (url.protocol === 'https:' && !url.username && !url.password &&
+      url.origin === new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin &&
+      url.pathname.startsWith('/storage/v1/object/public/media/')) return url.href;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = getSupabase();
+  const invitation = await loadInvitation(slug);
+  if (invitation?.status !== 'active') {
+    return { title: 'Undangan Prabu', robots: { index: false } };
+  }
 
-  const { data } = await supabase
-    .from('invitations')
-    .select('config')
-    .eq('slug', slug)
-    .single();
-
-  if (!data) return { title: 'Undangan Tidak Ditemukan' };
-
-  const cfg = data.config;
+  const cfg = invitation.config;
+  const names = [cfg.groomName, cfg.brideName].filter(Boolean).join(' & ');
+  const title = 'Undangan Pernikahan ' + names;
+  // The editor stores a local calendar date. Avoid shifting it across time zones.
+  const date = new Date(String(cfg.eventDate).slice(0, 10) + 'T00:00:00Z');
+  const day = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('id-ID', {
+    dateStyle: 'full', timeZone: 'UTC',
+  });
+  const description = [day, 'Kami mengundang Anda untuk hadir dan memberikan doa restu di hari bahagia kami.'].filter(Boolean).join(' · ');
+  const fallback = site + (cfg.theme === 'joglo' ? '/taman.jpg' : '/undangan.jpg');
+  const image = cfg.coverPhoto && cfg.coverPhoto !== DEFAULT_PHOTO
+    ? publicPhoto(cfg.sharePhotoUrl) ?? publicPhoto(cfg.coverPhoto) ?? fallback
+    : fallback;
   return {
-    title: `Undangan Pernikahan ${cfg.groomName} & ${cfg.brideName}`,
-    description: 'Tanpa mengurangi rasa hormat, kami mengundang Anda hadir di hari bahagia kami.',
+    title, description,
     openGraph: {
-      images: [cfg.coverPhoto || 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800'],
+      title, description, type: 'website', locale: 'id_ID', siteName: 'Undangan Prabu',
+      url: site + '/' + encodeURIComponent(slug),
+      images: [{ url: image, alt: title }],
     },
   };
 }
@@ -37,11 +64,7 @@ export default async function PublicInvitationPage({ params, searchParams }: Pro
   const { to } = await searchParams;
   const supabase = getSupabase();
 
-  const { data: invitation } = await supabase
-    .from('invitations')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+  const invitation = await loadInvitation(slug);
 
   if (!invitation) {
     notFound();

@@ -1,5 +1,6 @@
 'use client';
 
+import { sharePhoto } from '@/lib/sharePhoto';
 import Image from 'next/image';
 import Link from 'next/link';
 import Crop from './Crop';
@@ -271,9 +272,18 @@ function Studio() {
         alert('Sesi telah berubah. Lanjutkan di tab yang terbuka setelah login.');
         return;
       }
+      let sharePhotoUrl = config.sharePhotoUrl;
       let finalPhotoUrl = config.coverPhoto;
       if (photoFile) {
         finalPhotoUrl = await uploadToSupabase(photoFile, 'cover');
+        sharePhotoUrl = undefined;
+        try {
+          const preview = await sharePhoto(photoFile);
+          if (preview) sharePhotoUrl = await uploadToSupabase(preview, 'cover');
+        } catch {
+          // Preview generation is optional. Use the new original, never the previous cover.
+          console.warn('Pratinjau akan memakai foto sampul asli.');
+        }
       }
 
       const finalGalleryUrls: string[] = [];
@@ -299,6 +309,7 @@ function Studio() {
             ...config,
             ...(!config.showGift && { bankName: '', bankNo: '', bankOwner: '' }),
             coverPhoto: finalPhotoUrl,
+            sharePhotoUrl,
             galleryPhotos: finalGalleryUrls,
             musicUrl: config.showMusic ? finalMusicUrl : '',
           },

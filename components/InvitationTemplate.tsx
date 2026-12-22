@@ -24,6 +24,7 @@ export interface InvitationConfig {
   resepsiLocation: string;
   quote: string;
   coverPhoto: string;
+  sharePhotoUrl?: string;
   showGallery?: boolean;
   galleryPhotos?: string[];
   showStory?: boolean;
