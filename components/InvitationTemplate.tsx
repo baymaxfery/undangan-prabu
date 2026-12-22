@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import Image from 'next/image';
+import RoyalChapters, { RoyalFarewell } from './RoyalChapters';
 import RoyalScene, { RoyalAtmosphere } from './RoyalScene';
 import FloatingLeaves from '@/components/FloatingLeaves';
 
@@ -283,7 +284,8 @@ export default function InvitationTemplate({
         </div>
 
         {/* Isi Undangan */}
-        <div className="p-6 space-y-6 text-center">
+        <div className={royal ? 'royal-inside text-center' : 'p-6 space-y-6 text-center'}>
+          {royal ? <RoyalChapters config={config} date={formattedDate} countdown={countdown}/> : <>
           <p className="text-xs italic leading-relaxed opacity-80">{config.quote}</p>
 
           {/* Countdown */}
@@ -373,6 +375,7 @@ export default function InvitationTemplate({
             </div>
           )}
 
+          </>}
           {/* RSVP */}
           {config.showRsvp && (
             <div
@@ -451,7 +454,7 @@ export default function InvitationTemplate({
             </div>
           )}
 
-          <p className="text-[11px] opacity-50 pt-4 pb-6">Undangan Prabu Digital</p>
+          {royal ? <RoyalFarewell names={coupleShort}/> : <p className="text-[11px] opacity-50 pt-4 pb-6">Undangan Prabu Digital</p>}
         </div>
         </div>}
       </div>

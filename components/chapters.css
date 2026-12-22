@@ -1,0 +1,67 @@
+.royal-inside {background:#fff3dc;color:#4b2419}
+.royal-inside :is(h3,h4,em,blockquote,strong) {font-family:var(--elegant),serif}
+.royal-inside h3 {font:400 39px/1.24 var(--script),serif}
+.royal-inside small {display:block;font:600 10px/1.7 var(--modern),sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.bab p {font-size:13px;line-height:1.65}
+.pengantin {
+  padding:45px 8% 75%;
+  background:linear-gradient(#ffe6c6 0%, transparent 20%),url(/pengantin.webp) center bottom/100% auto no-repeat,#ffe6c6;
+}
+.pengantin small {margin-bottom:30px}
+.pengantin em {display:block;font-size:32px;color:#976127;margin:7px}
+.pengantin h3 {color:#70351e}
+.janji {
+  color:#ffe9bd;padding:52px 7%;
+  background:linear-gradient(#112e28f0,#0c241ef5),url(/kawung.svg),#183e31;
+}
+.janji blockquote {font-size:21px;font-style:italic;line-height:1.42;margin:0 auto 40px}
+.janji blockquote::before {content:'“';display:block;font-size:78px;line-height:.6;color:#d9b77e}
+.jam {display:flex;justify-content:space-evenly;margin:14px 0 34px;font-size:11px}
+.jam strong {display:block;font-size:36px;line-height:1.2;font-weight:500}
+.agenda {padding:45px 16px 32px;border:4px double #bd975c;border-radius:50% 50% 0 0/70px 70px 0 0;background:#09221d88}
+.agenda small {letter-spacing:.09em;margin-bottom:25px}
+.agenda h3 {font-size:32px;margin-bottom:7px;color:#ffda91}
+.agenda hr {margin:24px auto;width:45%;border-color:#b88d54}
+.agenda p {color:#fff}
+.kisah {padding:52px 9% 60px;background:linear-gradient(#fff3dce8,#fff3dce8),url(/kawung.svg)}
+.kisah article {position:relative;margin-top:35px;text-align:left;padding-left:17%;border-inline-start:1px solid #b58949}
+.kisah article:last-child {text-align:right;padding:0 17% 0 0;border:0;border-right:1px solid #b58949}
+.kisah em {position:absolute;left:3%;top:-12px;font-size:40px;color:#a76c34}
+.kisah article:last-child em {left:auto;right:3%}
+.kisah h4 {font-size:23px;line-height:1.1;margin-bottom:10px;font-weight:700}
+.kenangan {padding:46px 8% 36px;color:#ffe8bf;background:radial-gradient(#844328,#381411)}
+.kenangan figure {position:relative;background:#fff7e7;padding:10px;rotate:-3deg;width:88%;margin:36px auto;color:#572919;box-shadow:0 12px 25px #18040070,8px -7px #d2ae78}
+.kenangan figure img {width:100%;aspect-ratio:4/5;object-fit:cover}
+.kenangan figcaption {font-size:12px;padding-top:10px}
+.kenangan nav {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
+.kenangan button {width:44px;height:44px;font-size:23px;cursor:pointer;padding:3px}
+.kenangan button[aria-pressed=true] {outline:1px solid #ffdfa0}
+.kenangan button img {height:100%;width:100%;object-fit:cover}
+.prabu-royal .royal-inside > .rounded-2xl {margin:36px 6%;padding:24px 6%;border-width:0;border-block:3px double #cca570;background:transparent!important}
+.royal-inside > div:has(form) > p:first-child {font:600 27px var(--elegant);text-transform:none;letter-spacing:0}
+.royal-inside :is(input,select,textarea) {background:#fffaf2;border:1px solid #caa878;border-radius:3px;font-size:16px}
+.pamit {position:relative;color:#ffedc5;padding:120px 10% 35px;background:linear-gradient(#22132644,#170b17ed 78%),url(/pendopo.webp) center/cover}
+.pamit h3 {margin:28px auto 40px}
+.pamit p {font-size:10px;letter-spacing:.12em}
+@media(prefers-reduced-motion:no-preference) {
+  .kenangan figure {animation:turn-photo .55s ease-out}
+  .jam strong {animation:tick-up .4s ease-out}
+  @supports(animation-timeline:view()) {
+    .pengantin div,.kisah article,.agenda,.pamit h3 {
+      animation:slide-ink linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 85%;
+    }
+    .pengantin div:last-child,.kisah article:last-child {--offset:14%}
+    .agenda,.pamit h3 {--offset:0%}
+    .prabu-royal .portrait img {
+      animation:open-arch linear both;
+      animation-timeline:view();
+      animation-range:entry 0% cover 48%;
+    }
+  }
+}
+@keyframes open-arch {from {clip-path:inset(0 48% round 50%)} to {clip-path:inset(0)}}
+@keyframes slide-ink {from {opacity:.1;translate:var(--offset,-14%) 25px}}
+@keyframes turn-photo {from {opacity:.2;translate:12% 6%;rotate:6deg}}
+@keyframes tick-up {from {translate:0 4px;opacity:.5}}
