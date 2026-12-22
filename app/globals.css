@@ -123,9 +123,6 @@
   background-blend-mode: soft-light;
   color:#ffe7ad;
 }
-.royal-scene > div:last-child {
-  background:radial-gradient(ellipse,#391710 35%,#391710c9);
-}
 .royal-gates {
   position:fixed;
   inset:0;
@@ -173,8 +170,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .royal-gates {display:flex}
   @supports (animation-timeline:view()) {
-    .royal-scene img, .prabu-royal .story-line::before {
-      animation: approach linear both;
+    .prabu-royal .story-line::before {
+      animation: draw-line linear both;
       animation-timeline:view();
       animation-range:exit 0% exit 100%;
     }
@@ -184,5 +181,4 @@
     }
   }
 }
-@keyframes approach { to { transform:scale(1.22) } }
 @keyframes draw-line { from { transform:scaleY(0) } }

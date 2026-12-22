@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import Image from 'next/image';
-import RoyalScene from './RoyalScene';
+import RoyalScene, { RoyalAtmosphere } from './RoyalScene';
 import FloatingLeaves from '@/components/FloatingLeaves';
 
 export interface InvitationConfig {
@@ -208,6 +208,7 @@ export default function InvitationTemplate({
         {!isOpened && (
           <div className="fixed inset-0 z-50 flex justify-center bg-black/80 overflow-auto">
             <div className="cover-panel w-full max-w-md relative flex flex-col justify-between items-center text-center px-6 py-8 text-white min-h-full h-fit">
+              {royal && <RoyalAtmosphere />}
               {!royal && <Image fill unoptimized loading="eager"
                 src={config.coverPhoto}
                 alt="Cover"
