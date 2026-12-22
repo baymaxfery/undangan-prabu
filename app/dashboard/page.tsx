@@ -219,7 +219,7 @@ function Roster({ invite }: { invite: Invite }) {
       location.origin +
       "/" +
       slug +
-      (name ? "?to=" + encodeURIComponent(name) + "#tamu=" + ticket : "");
+      (name ? "?v=17&to=" + encodeURIComponent(name) + "#tamu=" + ticket : "?v=17");
     return (
       "https://wa.me/" +
       phone +

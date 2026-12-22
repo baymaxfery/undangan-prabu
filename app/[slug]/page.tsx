@@ -1,3 +1,4 @@
+import { previewFile, mediaPath } from '@/lib/chatImage';
 import { site } from '@/lib/site';
 import { cache } from 'react';
 import { DEFAULT_PHOTO } from '@/lib/sample';
@@ -45,16 +46,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     dateStyle: 'full', timeZone: 'UTC',
   });
   const description = [day, 'Kami mengundang Anda untuk hadir dan memberikan doa restu di hari bahagia kami.'].filter(Boolean).join(' · ');
-  const fallback = site + (cfg.theme === 'musi' ? '/musi.jpg' : cfg.theme === 'joglo' ? '/taman.jpg' : '/undangan.jpg');
-  const image = cfg.coverPhoto && cfg.coverPhoto !== DEFAULT_PHOTO
-    ? publicPhoto(cfg.sharePhotoUrl) ?? publicPhoto(cfg.coverPhoto) ?? fallback
-    : fallback;
+  const artwork: Record<string,[string,number,number]> = {
+    batak:['batak',627,1254], sunda:['sunda',627,1254],
+    musi:['musi',900,1279], joglo:['taman',720,1151],
+  };
+  const [art,width,height] = Object.hasOwn(artwork,cfg.theme)
+    ? artwork[cfg.theme] : ['undangan',720,900];
+  const preview = publicPhoto(cfg.sharePhotoUrl);
+  const photo = cfg.coverPhoto && cfg.coverPhoto !== DEFAULT_PHOTO
+    ? preview ?? publicPhoto(cfg.coverPhoto) : undefined;
+  const file = photo ? new URL(photo).pathname.slice(mediaPath.length) : '';
+  const local = previewFile.test(file);
+  const image = local ? site+'/preview/'+file : photo || site+'/'+art+'.jpg';
+  const dimensions = !photo ? {width,height} :
+    preview && cfg.shareSquare ? {width:600,height:600} : {};
   return {
     title, description,
     openGraph: {
       title, description, type: 'website', locale: 'id_ID', siteName: 'Undangan Prabu',
       url: site + '/' + encodeURIComponent(slug),
-      images: [{ url: image, alt: title }],
+      images: [{ url: image, secureUrl:image, alt: title, ...dimensions, type:local || !photo ? "image/jpeg" : undefined }],
     },
   };
 }

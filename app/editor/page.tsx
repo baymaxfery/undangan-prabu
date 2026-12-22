@@ -387,6 +387,7 @@ function Studio() {
             ...profilePhotos,
             coverPhoto: finalPhotoUrl,
             sharePhotoUrl,
+            shareSquare: photoFile ? Boolean(sharePhotoUrl) : config.shareSquare,
             galleryPhotos: finalGalleryUrls,
             musicUrl: config.showMusic ? finalMusicUrl : '',
           },
@@ -464,12 +465,12 @@ function Studio() {
           <div className="fields space-y-5">
           {activeTab==='design' && <div className='space-y-5'>
                 <div>
-                  <div className="chooser">{[...keys].sort((a,b)=>Number(['royal','joglo','musi'].includes(b))-Number(['royal','joglo','musi'].includes(a))).map(key=>(
+                  <div className="chooser">{[...keys].sort((a,b)=>Number(['batak','sunda','royal','joglo','musi'].includes(b))-Number(['batak','sunda','royal','joglo','musi'].includes(a))).map(key=>(
                     <button key={key} aria-pressed={config.theme===key} onClick={()=>{updateField('theme',key);setShowCoverPreview(true)}}>
                       <span style={{backgroundColor:THEMES[key].bg,color:THEMES[key].text}}>
-                        {key==='royal'||key==='joglo'||key==='musi'? <Image src={key==='musi'?'/musi.jpg':key==='royal'?'/pendopo.webp':'/joglo.webp'} alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
+                        {key==='batak'||key==='sunda'||key==='royal'||key==='joglo'||key==='musi'? <Image src={key==='batak'||key==='sunda'?'/'+key+'.jpg':key==='musi'?'/musi.jpg':key==='royal'?'/pendopo.webp':'/joglo.webp'} alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
                       </span>
-                      {({royal:'Royal Javanese',sage:'Minimalist Sage',gold:'Classic Gold',rose:'Romantic Rose',dark:'Luxury Dark',garden:'Garden',joglo:'Taman Joglo',musi:'Senja Musi'})[key]}
+                      {({batak:'Ulos Toba',sunda:'Sekar Sunda',royal:'Royal Javanese',sage:'Minimalist Sage',gold:'Classic Gold',rose:'Romantic Rose',dark:'Luxury Dark',garden:'Garden',joglo:'Taman Joglo',musi:'Senja Musi'})[key]}
                     </button>))}
                   </div>
                 </div>
@@ -501,7 +502,7 @@ function Studio() {
           {activeTab==='photos' && <div className='space-y-5'>
                 <div>
                   <label className="text-xs font-semibold text-slate-500">Foto sampul</label>
-                  {['royal','musi','joglo'].includes(config.theme) && <p className="text-xs mt-1">Foto bersama tampil setelah undangan dibuka. Tambahkan potret pribadi untuk masing-masing mempelai jika diinginkan.</p>}
+                  {['batak','sunda','royal','musi','joglo'].includes(config.theme) && <p className="text-xs mt-1">Foto bersama tampil setelah undangan dibuka. Tambahkan potret pribadi untuk masing-masing mempelai jika diinginkan.</p>}
                   <input
                     type="file"
                     accept="image/*"
@@ -511,7 +512,7 @@ function Studio() {
                   />
                 </div>
 
-                {['royal','musi','joglo'].includes(config.theme) && (['groomPhoto','bridePhoto'] as const).map(field=>
+                {['batak','sunda','royal','musi','joglo'].includes(config.theme) && (['groomPhoto','bridePhoto'] as const).map(field=>
                   <div key={field}>
                     <label className="block text-sm">Foto mempelai {field==='groomPhoto'?'pria':'wanita'}
                       <input type="file" accept="image/*" className="block w-full mt-1 text-xs border border-dashed rounded-xl p-3"
@@ -835,14 +836,14 @@ function Studio() {
                 placeholder="Misal: Pak Budi"
               />
               <div className="bg-white border p-2.5 rounded-lg text-[11px] font-mono break-all">
-                {`${window.location.origin}/${createdSlug}?to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
+                {`${window.location.origin}/${createdSlug}?v=17&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
               </div>
             </div>
 
             <div className="flex gap-2">
               <button
                 onClick={() => {
-                  const link = `${window.location.origin}/${createdSlug}?to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`;
+                  const link = `${window.location.origin}/${createdSlug}?v=17&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`;
                   navigator.clipboard.writeText(link);
                   alert('Link tamu berhasil disalin!');
                 }}
@@ -851,7 +852,7 @@ function Studio() {
                 Salin Link Tamu
               </button>
               <a
-                href={`/${createdSlug}?to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
+                href={`/${createdSlug}?v=17&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="w-1/2 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold text-center"
