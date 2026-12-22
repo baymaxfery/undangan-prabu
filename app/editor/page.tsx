@@ -74,10 +74,10 @@ function Studio() {
     musicMode: 'builtin',
     musicUrl: '',
     showRsvp: true,
-    showGift: true,
-    bankName: 'BCA',
-    bankNo: '8830192831',
-    bankOwner: 'Andi Pratama',
+    showGift: false,
+    bankName: '',
+    bankNo: '',
+    bankOwner: '',
   });
 
   function updateField<K extends keyof InvitationConfig>(key: K, value: InvitationConfig[K]) {
@@ -116,6 +116,11 @@ function Studio() {
   }
 
   async function handlePublish() {
+    if (config.showGift && (!config.bankName.trim() || !config.bankOwner.trim() || !config.bankNo.trim())) {
+      setActiveTab('extras');
+      alert('Lengkapi nama bank, nomor rekening, dan nama pemilik atau matikan Amplop Digital.');
+      return;
+    }
     setLoading(true);
     try {
       let finalPhotoUrl = config.coverPhoto;
@@ -144,6 +149,7 @@ function Studio() {
           slug,
           config: {
             ...config,
+            ...(!config.showGift && { bankName: '', bankNo: '', bankOwner: '' }),
             coverPhoto: finalPhotoUrl,
             galleryPhotos: finalGalleryUrls,
             musicUrl: finalMusicUrl,
@@ -533,7 +539,7 @@ function Studio() {
                   </div>
 
                   {config.showGift && (
-                    <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border">
+                    <div className="grid sm:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border">
                       <input
                         type="text"
                         value={config.bankName}
