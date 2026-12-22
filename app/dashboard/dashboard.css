@@ -150,3 +150,12 @@
   vertical-align: middle;
   margin-right: .3em;
 }
+.customer .past-panel {margin-bottom:24px}
+.customer .past-list {margin-top:16px;background:#fffefa;border:1px solid #103f3620;border-radius:18px;padding:20px;overflow-wrap:anywhere}
+.customer .past-list input[type=search] {margin:16px 0}
+.customer .past-item {padding:18px 0;border-top:1px solid #103f3620}
+.customer .past-item time {color:#915422;font-size:13px}
+.customer .past-item h3 {font:24px Georgia;margin:5px 0}
+.customer .past-item>button {margin-left:14px;color:#982b2b}
+.customer .past-item .danger {background:#982b2b;color:white}
+.customer .past-panel button:disabled {opacity:.45;cursor:not-allowed}

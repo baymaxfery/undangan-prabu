@@ -1,4 +1,5 @@
 "use client";
+import AdminPanel from "./AdminPanel";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { account } from "@/lib/supabase";
@@ -81,6 +82,7 @@ export default function Dashboard() {
         )}
       </header>
       <section>
+        {uid && <AdminPanel key={uid} />}
         <small>DASHBOARD PELANGGAN</small>
         <h1>{invite ? title(invite) : "Undangan saya"}</h1>
         {uid === "" && <SignIn />}
