@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import Image from 'next/image';
 import MapLink from './MapLink';
+import './joglo.css';
+import { DEFAULT_PHOTO } from '@/lib/sample';
 import RoyalChapters, { RoyalFarewell } from './RoyalChapters';
 import RoyalScene, { RoyalAtmosphere } from './RoyalScene';
 import FloatingLeaves from '@/components/FloatingLeaves';
@@ -52,6 +54,7 @@ export const THEMES = {
   gold: { bg: '#fdfbf7', text: '#3d3122', card: '#ffffff', border: '#ede2cc', accent: '#b8860b' },
   rose: { bg: '#fff5f6', text: '#4a2c35', card: '#ffffff', border: '#f7dce1', accent: '#d46a7e' },
   dark: { bg: '#141417', text: '#f3f4f6', card: '#1f1f24', border: '#32323a', accent: '#d4af37' },
+  joglo: { bg: '#fff4df', text: '#253e30', card: '#fffaf1', border: '#c59864', accent: '#772536' },
   garden: { bg: '#f4f8f2', text: '#243b29', card: '#ffffff', border: '#d2e3cb', accent: '#4a7c59' },
 };
 
@@ -70,7 +73,8 @@ export default function InvitationTemplate({
 }) {
   const [opened, setIsOpened] = useState(false);
   const isOpened = preview?.opened ?? opened;
-  const royal = config.theme === 'royal';
+  const joglo = config.theme === 'joglo';
+  const royal = joglo || config.theme === 'royal';
   const [isPlaying, setIsPlaying] = useState(false);
   const [ticket,setTicket]=useState('');
   const [notice,setNotice]=useState('');
@@ -205,7 +209,7 @@ export default function InvitationTemplate({
     : '';
 
   return (
-    <div className={`flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'} ${royal ? 'prabu-royal' : 'bg-slate-200'}`}>
+    <div className={`flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'} ${joglo ? 'prabu-royal joglo' : royal ? 'prabu-royal' : 'bg-slate-200'}`}>
       {!preview && config.musicMode === 'custom' && config.musicUrl && (
         <audio ref={audioRef} src={config.musicUrl} loop />
       )}
@@ -227,7 +231,7 @@ export default function InvitationTemplate({
               />}
               {!royal && <div className="absolute inset-0 bg-black/60" />}
               <div className="relative z-10 mt-12 w-full">
-                {royal && <Image width={200} height={250} className="kayon w-auto" src="/kayon.svg" alt="" />}
+                {royal && !joglo && <Image width={200} height={250} className="kayon w-auto" src="/kayon.svg" alt="" />}
                 <p className="text-xs uppercase tracking-[0.25em] opacity-85 mb-2">
                   Undangan Pernikahan
                 </p>
@@ -276,8 +280,12 @@ export default function InvitationTemplate({
         )}
 
         {isOpened && <div className="invitation-body">
-        {royal && <RoyalScene names={coupleShort} date={formattedDate} font={config.font} />}
-        <div className="portrait relative min-h-96 flex flex-col justify-end p-8 text-center text-white">
+        {joglo && <section className="garden-entry">
+          <RoyalAtmosphere/>
+          <div><p>Hari Pernikahan</p><h2 className={config.font}>{coupleShort}</h2><span>{formattedDate}</span></div>
+        </section>}
+        {royal && !joglo && <RoyalScene names={coupleShort} date={formattedDate} font={config.font} />}
+        <div hidden={joglo && config.coverPhoto === DEFAULT_PHOTO} className="portrait relative min-h-96 flex flex-col justify-end p-8 text-center text-white">
           <Image unoptimized width={800} height={1000}
             src={config.coverPhoto}
             alt="Mempelai"

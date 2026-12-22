@@ -1,0 +1,53 @@
+.prabu-royal.joglo,.joglo .portrait {background:#17382d url(/kawung.svg)}
+.joglo.prabu-royal .cover-panel {
+  isolation:isolate;overflow:hidden;justify-content:space-between;
+  padding:clamp(32px,7vh,68px) 7% 26px;color:#40251e;
+  background:#fae8cc;outline:none;gap:240px
+}
+.joglo.prabu-royal .cover-panel::before {
+  background:url(/joglo.webp) center/100% 100%;opacity:1
+}
+.joglo .cover-panel > div.relative:first-of-type,
+.joglo .cover-panel > div.relative:last-child {
+  background:#fff3deed;border:3px double #bb9259;border-radius:60px 60px 6px 6px;
+  padding:18px 10px 12px
+}
+.joglo.prabu-royal .cover-panel h1 {margin:0;font-size:40px;color:#762434}
+.joglo.prabu-royal .cover-panel h1::after {display:none}
+.joglo.prabu-royal .cover-panel button {background-image:none;color:#fff6db;border-radius:40px}
+.joglo .garden-entry {
+  position:relative;isolation:isolate;overflow:hidden;text-align:center;
+  padding:109% 6% 36px;background:#17382d;color:#ffefcf
+}
+.garden-entry::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(transparent 52%,#17382d 82%),url(/joglo.webp) center 68%/cover
+}
+.garden-entry p {text-transform:uppercase;letter-spacing:.28em;font-size:10px}
+.garden-entry h2 {font-size:46px;line-height:1.2;margin:10px auto}
+.garden-entry span {font:22px var(--elegant),serif}
+.joglo .portrait[hidden] {display:none}
+.joglo .pengantin {
+  padding:70px 10% 83%;color:#263e30;
+  background:linear-gradient(#fff3de 49%,transparent 70%),url(/pengantin.webp) bottom/100% auto no-repeat,#fff3de
+}
+.joglo .pengantin h3,.joglo .kisah h3 {color:#812838}
+.joglo .janji {background:linear-gradient(#17382df2,#17382ddb),url(/joglo.webp) center/cover}
+.joglo .agenda {background:#102c24cc;border-radius:180px 180px 4px 4px;padding-top:80px}
+.joglo .kisah {background:linear-gradient(#fff3dee8,#fff3defa),url(/joglo.webp) center/cover}
+.joglo .kenangan {background:#601f2a}
+.joglo .kenangan figure,.joglo .kenangan figure img {border-radius:160px 160px 5px 5px}
+.joglo .pamit {padding-top:92%;background:linear-gradient(transparent 46%,#102c24 87%),url(/joglo.webp) center/cover}
+@media(prefers-reduced-motion:no-preference){
+  .joglo .cover-panel::before {animation:joglo-breeze 10s ease-in-out infinite alternate}
+  .garden-entry::before {animation:joglo-arrive 2s ease-out both}
+  .garden-entry h2 {animation:joglo-rise 1s .35s both}
+  @supports(animation-timeline:view()){
+    .joglo :is(.pengantin > div,.kisah article,.pamit h3){
+      animation:joglo-rise linear both;animation-timeline:view();animation-range:entry 0% cover 30%
+    }
+  }
+}
+@keyframes joglo-breeze {to{transform:scale(1.055)}}
+@keyframes joglo-arrive {from{transform:scale(1.22);filter:brightness(1.6)}}
+@keyframes joglo-rise {from{opacity:0;transform:translateY(32px)}}

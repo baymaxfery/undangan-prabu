@@ -11,6 +11,7 @@ import './home.css';
 type Theme = InvitationConfig['theme'];
 const collection: {id:Theme; name:string; art:string; group:string}[] = [
   {id:'royal',name:'Royal Javanese',art:'/pendopo.webp',group:'Tradisional'},
+  {id:'joglo',name:'Taman Joglo',art:'/joglo.webp',group:'Tradisional'},
   {id:'sage',name:'Minimalist Sage',art:DEFAULT_GALLERY[2],group:'Natural'},
   {id:'gold',name:'Classic Gold',art:DEFAULT_PHOTO,group:'Klasik'},
   {id:'garden',name:'Garden',art:DEFAULT_GALLERY[1],group:'Natural'},

@@ -373,9 +373,9 @@ function Studio() {
                   <div className="chooser">{keys.map((key,i)=>(
                     <button key={key} aria-pressed={config.theme===key} onClick={()=>updateField('theme',key)}>
                       <span style={{backgroundColor:THEMES[key].bg,color:THEMES[key].text}}>
-                        {key==='royal'? <Image src="/pendopo.webp" alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
+                        {key==='royal'||key==='joglo'? <Image src={key==='royal'?'/pendopo.webp':'/joglo.webp'} alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
                       </span>
-                      {['Royal Javanese','Minimalist Sage','Classic Gold','Romantic Rose','Luxury Dark','Garden'][i]}
+                      {['Royal Javanese','Minimalist Sage','Classic Gold','Romantic Rose','Luxury Dark','Garden','Taman Joglo'][i]}
                     </button>))}
                   </div>
                 </div>
