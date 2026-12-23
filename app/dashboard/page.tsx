@@ -221,7 +221,7 @@ function Roster({ invite }: { invite: Invite }) {
       location.origin +
       "/" +
       slug +
-      "?v=" + encodeURIComponent(invite.config.chatVersion || "17") +
+      "?v=28-" + encodeURIComponent(invite.config.chatVersion || "17") +
       (name ? "&to=" + encodeURIComponent(name) + "#tamu=" + ticket : "");
     return (
       "https://wa.me/" +

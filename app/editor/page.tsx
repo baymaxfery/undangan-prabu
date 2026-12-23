@@ -846,14 +846,14 @@ function Studio() {
                 placeholder="Misal: Pak Budi"
               />
               <div className="bg-white border p-2.5 rounded-lg text-[11px] font-mono break-all">
-                {`${window.location.origin}/${createdSlug}?v=${config.chatVersion}&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
+                {`${window.location.origin}/${createdSlug}?v=28-${config.chatVersion}&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
               </div>
             </div>
 
             <div className="flex gap-2">
               <button
                 onClick={() => {
-                  const link = `${window.location.origin}/${createdSlug}?v=${config.chatVersion}&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`;
+                  const link = `${window.location.origin}/${createdSlug}?v=28-${config.chatVersion}&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`;
                   navigator.clipboard.writeText(link);
                   alert('Link tamu berhasil disalin!');
                 }}
@@ -862,7 +862,7 @@ function Studio() {
                 Salin Link Tamu
               </button>
               <a
-                href={`/${createdSlug}?v=${config.chatVersion}&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
+                href={`/${createdSlug}?v=28-${config.chatVersion}&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="w-1/2 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold text-center"

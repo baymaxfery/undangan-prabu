@@ -45,8 +45,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const photo = custom ?? (cfg.coverPhoto && cfg.coverPhoto !== DEFAULT_PHOTO
     ? preview ?? publicPhoto(cfg.coverPhoto) : undefined);
   const file = photo ? new URL(photo).pathname.slice(mediaPath.length) : '';
-  const local = previewFile.test(file);
-  const image = local ? site+'/preview/'+file : photo || site+'/'+art+'.jpg';
+  const jpeg = previewFile.test(file);
+  const image = photo || site+'/'+art+'.jpg';
   const dimensions = !photo ? {width,height} :
     custom || (preview && cfg.shareSquare) ? {width:600,height:600} : {};
   return {
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title, description, type: 'website', locale: 'id_ID', siteName: 'Undangan Prabu',
       url: site + '/' + encodeURIComponent(slug),
-      images: [{ url: image, secureUrl:image, alt: title, ...dimensions, type:local || !photo ? "image/jpeg" : undefined }],
+      images: [{ url: image, secureUrl:image, alt: title, ...dimensions, type:jpeg || !photo ? "image/jpeg" : undefined }],
     },
   };
 }
