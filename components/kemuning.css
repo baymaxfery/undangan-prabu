@@ -1,0 +1,48 @@
+.shared.flowers-kemuning {
+  --deep:#123e33;--ink:#174737;--metal:#ebcc87;
+  --scene:url(/kemuning/cover.jpg);--sprig:url(/kemuning/sprig.svg);
+  --base:24%;--period:6.5s;--wind:kemuning-wind
+}
+.flowers-kemuning.shared.joglo.prabu-royal .cover-panel {
+  padding:0;gap:0;overflow:clip;background:linear-gradient(#fff8e9,#f8e7ce 55%,#163d33 95%);
+  justify-content:center
+}
+.flowers-kemuning.shared.joglo.prabu-royal .cover-panel::before {
+  position:relative;inset:auto;width:100%;aspect-ratio:1;flex:none;
+  background:var(--scene) center/cover;
+  mask-image:linear-gradient(transparent,#000 12% 85%,transparent)
+}
+.flowers-kemuning.shared.joglo .cover-panel>.relative.mt-12 {
+  order:-1;background:none;border:0;padding:clamp(16px,4svh,38px) 15px 0;margin:0 0 -2%;
+}
+.flowers-kemuning.shared.joglo .cover-panel>.relative:last-child {
+  width:84%;margin:-16% auto 16px;padding:24px 14px 13px;border:4px double #c5a16a;
+  border-radius:50% 50% 22px 22px/38px 38px 22px 22px;background:#fffbf0f7
+}
+.flowers-kemuning .cover-panel button {box-shadow:0 6px 16px #14372b35}
+.flowers-kemuning .cover-date {color:#885124}
+.flowers-kemuning.shared .adat-motion>span {background:radial-gradient(ellipse at 30% 80%,#e6af60,#fff9dc 54%);opacity:.78}
+.flowers-kemuning.shared.joglo .garden-entry {padding-top:85%}
+.flowers-kemuning.shared .garden-entry::before {background:linear-gradient(transparent 43%,var(--deep) 80%),var(--scene) top/100% auto no-repeat}
+.flowers-kemuning.shared.joglo .pengantin {
+  background:linear-gradient(#fff9ed,#f6e7cb);outline-color:#bc985e;border-radius:0 0 50% 50%/0 0 44px 44px
+}
+.flowers-kemuning.shared .pengantin img.custom {border-radius:50% 50% 15px 15px/40% 40% 15px 15px;object-position:center top}
+.flowers-kemuning .pengantin>div {position:relative}
+.flowers-kemuning .pengantin>div::after {
+  content:"";position:absolute;bottom:20%;left:3%;width:30%;aspect-ratio:12/19;
+  background:var(--sprig) center/contain no-repeat;pointer-events:none;transform-origin:bottom
+}
+.flowers-kemuning .pengantin>div:last-child::after {left:auto;right:3%;scale:-1 1}
+.flowers-kemuning.shared.joglo .janji {background:radial-gradient(ellipse at top,#2a604d,#10372f 65%);border-color:#d5b276}
+.flowers-kemuning.shared.joglo .kisah {background:linear-gradient(#fff9eceb,#fff7e6eb),url(/kemuning/sunset.jpg) center/cover}
+.flowers-kemuning.shared.joglo .pamit {padding-top:92%;background:linear-gradient(transparent 47%,var(--deep) 74%),url(/kemuning/sunset.jpg) top/100% auto no-repeat,var(--deep)}
+.flowers-kemuning.shared .pamit {--base:3%}
+.flowers-kemuning .royal-air {z-index:1}
+.flowers-kemuning .pamit :is(h3,p,small) {position:relative;z-index:2}
+@media(prefers-reduced-motion:no-preference){
+ .flowers-kemuning .pengantin>div::after {animation:kemuning-wind 7s ease-in-out infinite}
+ .flowers-kemuning .pengantin>div:last-child::after {animation-delay:-3s}
+ .flowers-kemuning.shared .garden-entry h2 {animation-delay:1.1s}
+}
+@keyframes kemuning-wind {0%,100%{rotate:-3deg}38%{rotate:5deg}72%{rotate:-1deg}}

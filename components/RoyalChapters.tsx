@@ -33,7 +33,7 @@ export default function RoyalChapters({config:c,date,countdown}: {
     <section className="pengantin">
       <small>Kedua mempelai</small>
       {(['groom','bride'] as const).map(role=>{
-        const photo = c[`${role}Photo`];
+        const photo = c[`${role}Photo`] || (c.theme==='kemuning' ? `/kemuning/${role}.jpg` : undefined);
         const name = c[`${role}Name`];
         return <div key={role}>
           {role==='bride' && <em>&amp;</em>}

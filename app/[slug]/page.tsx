@@ -47,6 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
   const description = [day, 'Kami mengundang Anda untuk hadir dan memberikan doa restu di hari bahagia kami.'].filter(Boolean).join(' · ');
   const artwork: Record<string,[string,number,number]> = {
+    kemuning:['kemuning/cover',627,627],
     batak:['batak',627,1254], sunda:['sunda',627,1254],
     musi:['musi',900,1279], joglo:['taman',720,1151],
   };

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import './joglo.css';
 import './musi.css';
 import './themes.css';
+import './kemuning.css';
 import './flora.css';
 import AdatMotion from './AdatMotion';
 import InvitationGate from './InvitationGate';
@@ -57,6 +58,7 @@ interface RsvpItem {
 }
 
 export const THEMES = {
+  kemuning: {bg:'#faf2e3',text:'#183c33',card:'#fffaf0',border:'#c5a16a',accent:'#174737'},
   royal: { bg: '#fcf4df', text: '#39241c', card: '#fffaf0', border: '#d6b575', accent: '#713221' },
   sage: { bg: '#f3f6f4', text: '#2c3e35', card: '#ffffff', border: '#dbe4de', accent: '#5c7c67' },
   gold: { bg: '#fdfbf7', text: '#3d3122', card: '#ffffff', border: '#ede2cc', accent: '#b8860b' },
