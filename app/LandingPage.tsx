@@ -10,6 +10,7 @@ import './home.css';
 
 type Theme = InvitationConfig['theme'];
 const collection: {id:Theme; name:string; art:string; group:string}[] = [
+  {id:'prabumulih',name:'Puspa Prabumulih',art:'/prabumulih/fajar.jpg',group:'Tradisional'},
   {id:'kemuning',name:'Kemuning',art:'/kemuning/cover.jpg',group:'Natural'},
   {id:'batak',name:'Ulos Toba',art:'/batak.jpg',group:'Tradisional'},
   {id:'sunda',name:'Sekar Sunda',art:'/sunda.jpg',group:'Tradisional'},

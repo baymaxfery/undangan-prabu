@@ -8,6 +8,7 @@ import './musi.css';
 import './themes.css';
 import './kemuning.css';
 import './flora.css';
+import './prabumulih.css';
 import AdatMotion from './AdatMotion';
 import InvitationGate from './InvitationGate';
 import { DEFAULT_PHOTO } from '@/lib/sample';
@@ -62,6 +63,7 @@ interface RsvpItem {
 }
 
 export const THEMES = {
+  prabumulih: {bg:'#fcf2de',text:'#103b3e',card:'#fff9ec',border:'#c59a50',accent:'#095353'},
   kemuning: {bg:'#faf2e3',text:'#183c33',card:'#fffaf0',border:'#c5a16a',accent:'#174737'},
   royal: { bg: '#fcf4df', text: '#39241c', card: '#fffaf0', border: '#d6b575', accent: '#713221' },
   sage: { bg: '#f3f6f4', text: '#2c3e35', card: '#ffffff', border: '#dbe4de', accent: '#5c7c67' },
