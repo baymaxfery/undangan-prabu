@@ -21,6 +21,7 @@ export function chatText(cfg: InvitationConfig){
 
 export function chatArt(theme:string){
   const artwork: Record<string,[string,number,number]> = {
+    kai:['kai/peron',1024,1024],
     prabumulih:['prabumulih/fajar',1024,1024],
     kemuning:['kemuning/cover',627,627],
     batak:['batak',627,1254], sunda:['sunda',627,1254],

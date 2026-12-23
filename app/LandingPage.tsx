@@ -10,6 +10,7 @@ import './home.css';
 
 type Theme = InvitationConfig['theme'];
 const collection: {id:Theme; name:string; art:string; group:string}[] = [
+  {id:'kai',name:'Satu Tujuan',art:'/kai/peron.jpg',group:'Profesi'},
   {id:'prabumulih',name:'Puspa Prabumulih',art:'/prabumulih/fajar.jpg',group:'Tradisional'},
   {id:'kemuning',name:'Kemuning',art:'/kemuning/cover.jpg',group:'Natural'},
   {id:'batak',name:'Ulos Toba',art:'/batak.jpg',group:'Tradisional'},
@@ -97,7 +98,7 @@ export default function LandingPage(){
       <section className="wrap shelf" id="tema">
         <small>Koleksi tema</small>
         <h2>Pilih gaya <em>kalian</em></h2>
-        <div className="filters">{['Semua','Tradisional','Natural','Klasik'].map(group=>
+        <div className="filters">{['Semua','Profesi','Tradisional','Natural','Klasik'].map(group=>
           <button key={group} aria-pressed={filter===group} onClick={()=>setFilter(group)}>{group}</button>)}</div>
         <div className="catalog">{collection.filter(t=>filter==='Semua'||t.group===filter).map(t=>
           <article key={t.id}>

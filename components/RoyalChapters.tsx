@@ -58,7 +58,7 @@ export default function RoyalChapters({config:c,date,countdown}: {
       </div>
     </section>
     {c.showStory && <section className="kisah">
-      <h3>Cerita Cinta</h3>
+      <h3>{c.theme==='kai'?'Perjalanan Kita':'Cerita Cinta'}</h3>
       {[[c.story1Title,c.story1Desc],[c.story2Title,c.story2Desc]].map(([title,desc],i)=>
         <article key={i}><em>0{i+1}</em><h4>{title}</h4><p>{desc}</p></article>)}
     </section>}

@@ -9,6 +9,7 @@ import './themes.css';
 import './kemuning.css';
 import './flora.css';
 import './prabumulih.css';
+import './kai.css';
 import AdatMotion from './AdatMotion';
 import InvitationGate from './InvitationGate';
 import { DEFAULT_PHOTO } from '@/lib/sample';
@@ -63,6 +64,7 @@ interface RsvpItem {
 }
 
 export const THEMES = {
+  kai: {bg:'#fff5e8',text:'#122844',card:'#fffaf2',border:'#d5a568',accent:'#163658'},
   prabumulih: {bg:'#fcf2de',text:'#103b3e',card:'#fff9ec',border:'#c59a50',accent:'#095353'},
   kemuning: {bg:'#faf2e3',text:'#183c33',card:'#fffaf0',border:'#c5a16a',accent:'#174737'},
   royal: { bg: '#fcf4df', text: '#39241c', card: '#fffaf0', border: '#d6b575', accent: '#713221' },
@@ -260,6 +262,9 @@ export default function InvitationTemplate({
               </div>
 
               <div className="relative z-10 w-full my-6 space-y-4">
+                {config.theme==='kai' && <div className="rail-route">
+                  <span>Pertemuan</span><i aria-hidden="true"/><span>Pelaminan</span>
+                </div>}
                 <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4">
                   <p className="text-xs opacity-80 mb-1">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
                   <p className="text-base font-bold">{guestName}</p>
@@ -306,7 +311,7 @@ export default function InvitationTemplate({
           {photoTheme && <Image alt="" unoptimized fill src={config.coverPhoto || DEFAULT_PHOTO} className="entry-photo" />}
           <RoyalAtmosphere/>
           {config.theme === 'musi' && <AdatMotion theme={config.theme} mode="birds"/>}
-          <div><p>Hari Pernikahan</p><h2 className={config.font}>{coupleShort}</h2><span>{formattedDate}</span></div>
+          <div><p>{config.theme==='kai'?'Dua hati · Satu tujuan':'Hari Pernikahan'}</p><h2 className={config.font}>{coupleShort}</h2><span>{formattedDate}</span></div>
         </section>
         <div hidden={!config.coverPhoto || config.coverPhoto === DEFAULT_PHOTO} className="portrait relative min-h-96 flex flex-col justify-end p-8 text-center text-white">
           <Image unoptimized width={800} height={1000}
