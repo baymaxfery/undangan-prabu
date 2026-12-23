@@ -10,7 +10,7 @@ import { DraftList } from "@/components/DraftList";
 type Invite = {
   slug: string;
   id: string;
-  config: { groomName: string; brideName: string };
+  config: { chatVersion?: string; groomName: string; brideName: string };
 };
 type Guest = {
   response_id: string | null;
@@ -221,7 +221,8 @@ function Roster({ invite }: { invite: Invite }) {
       location.origin +
       "/" +
       slug +
-      (name ? "?v=17&to=" + encodeURIComponent(name) + "#tamu=" + ticket : "?v=17");
+      "?v=" + encodeURIComponent(invite.config.chatVersion || "17") +
+      (name ? "&to=" + encodeURIComponent(name) + "#tamu=" + ticket : "");
     return (
       "https://wa.me/" +
       phone +

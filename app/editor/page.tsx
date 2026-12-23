@@ -1,5 +1,6 @@
 'use client';
 
+import ChatCard from '@/components/ChatCard';
 import { sharePhoto } from '@/lib/sharePhoto';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -376,6 +377,12 @@ function Studio() {
         finalMusicUrl = await uploadToSupabase(musicFile, 'music');
       }
 
+      let chatPhoto=config.chatPhoto;
+      if(chatPhoto?.startsWith('data:image/jpeg;base64,')){
+        const blob=await (await fetch(chatPhoto)).blob();
+        chatPhoto=await uploadToSupabase(new File([blob],'chat.jpg',{type:'image/jpeg'}),'cover');
+      }
+      const chatVersion=Date.now().toString(36);
       const res = await fetch('/api/invitations', {
         method: 'POST',
         headers: { Authorization:'Bearer '+session.access_token, 'Content-Type': 'application/json' },
@@ -384,7 +391,7 @@ function Studio() {
           config: {
             ...config,
             ...(!config.showGift && { bankName: '', bankNo: '', bankOwner: '' }),
-            ...profilePhotos,
+            ...profilePhotos, chatPhoto, chatVersion,
             coverPhoto: finalPhotoUrl,
             sharePhotoUrl,
             shareSquare: photoFile ? Boolean(sharePhotoUrl) : config.shareSquare,
@@ -398,6 +405,7 @@ function Studio() {
       if (!res.ok) throw new Error(data.error || 'Gagal menyimpan');
 
       pending.current=false;
+      setConfig(prev=>({...prev,chatVersion,chatPhoto}));
       setCreatedSlug(data.slug);
       await del(draftKey).catch(()=>alert('Undangan tersimpan, namun salinan lokal belum terhapus.'));
       if(!edit&&localStorage.getItem('prabu8:'+owner+':last')===draftId)localStorage.removeItem('prabu8:'+owner+':last');
@@ -524,6 +532,8 @@ function Studio() {
                     </div>}
                   </div>)}
                 {photoFile && <button className="text-sm underline" onClick={()=>setCrop({file:photoFile})}>Potong lagi · {photoFile.name}</button>}
+                <ChatCard config={config} cover={photoPreview} gallery={galleryItems.map(item=>item.url)}
+                  change={patch=>setConfig(prev=>({...prev,...patch}))}/>
           </div>}
           {activeTab==='couple' && <div className='space-y-5'>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -836,14 +846,14 @@ function Studio() {
                 placeholder="Misal: Pak Budi"
               />
               <div className="bg-white border p-2.5 rounded-lg text-[11px] font-mono break-all">
-                {`${window.location.origin}/${createdSlug}?v=17&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
+                {`${window.location.origin}/${createdSlug}?v=${config.chatVersion}&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
               </div>
             </div>
 
             <div className="flex gap-2">
               <button
                 onClick={() => {
-                  const link = `${window.location.origin}/${createdSlug}?v=17&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`;
+                  const link = `${window.location.origin}/${createdSlug}?v=${config.chatVersion}&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`;
                   navigator.clipboard.writeText(link);
                   alert('Link tamu berhasil disalin!');
                 }}
@@ -852,7 +862,7 @@ function Studio() {
                 Salin Link Tamu
               </button>
               <a
-                href={`/${createdSlug}?v=17&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
+                href={`/${createdSlug}?v=${config.chatVersion}&to=${encodeURIComponent(guestLinkInput || 'Tamu Spesial')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="w-1/2 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold text-center"

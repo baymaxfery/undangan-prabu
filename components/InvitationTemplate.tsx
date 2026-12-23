@@ -32,6 +32,10 @@ export interface InvitationConfig {
   groomPhoto?: string;
   bridePhoto?: string;
   sharePhotoUrl?: string;
+  chatPhoto?: string;
+  chatTitle?: string;
+  chatDescription?: string;
+  chatVersion?: string;
   shareSquare?: boolean;
   showGallery?: boolean;
   galleryPhotos?: string[];

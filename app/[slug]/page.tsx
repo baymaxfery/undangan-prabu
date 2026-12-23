@@ -1,4 +1,4 @@
-import { previewFile, mediaPath } from '@/lib/chatImage';
+import { chatText, chatArt, previewFile, mediaPath } from '@/lib/chatImage';
 import { site } from '@/lib/site';
 import { cache } from 'react';
 import { DEFAULT_PHOTO } from '@/lib/sample';
@@ -23,7 +23,7 @@ const loadInvitation = cache(async (slug: string) => {
 
 
 function publicPhoto(value?: string) {
-  if (!value || !URL.canParse(value)) return;
+  if (typeof value !== "string" || !URL.canParse(value)) return;
   const url = new URL(value);
   if (url.protocol === 'https:' && !url.username && !url.password &&
       url.origin === new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).origin &&
@@ -38,29 +38,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const cfg = invitation.config;
-  const names = [cfg.groomName, cfg.brideName].filter(Boolean).join(' & ');
-  const title = 'Undangan Pernikahan ' + names;
-  // The editor stores a local calendar date. Avoid shifting it across time zones.
-  const date = new Date(String(cfg.eventDate).slice(0, 10) + 'T00:00:00Z');
-  const day = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('id-ID', {
-    dateStyle: 'full', timeZone: 'UTC',
-  });
-  const description = [day, 'Kami mengundang Anda untuk hadir dan memberikan doa restu di hari bahagia kami.'].filter(Boolean).join(' · ');
-  const artwork: Record<string,[string,number,number]> = {
-    kemuning:['kemuning/cover',627,627],
-    batak:['batak',627,1254], sunda:['sunda',627,1254],
-    musi:['musi',900,1279], joglo:['taman',720,1151],
-  };
-  const [art,width,height] = Object.hasOwn(artwork,cfg.theme)
-    ? artwork[cfg.theme] : ['undangan',720,900];
+  const {title,description}=chatText(cfg);
+  const [art,width,height]=chatArt(cfg.theme);
+  const custom=publicPhoto(cfg.chatPhoto);
   const preview = publicPhoto(cfg.sharePhotoUrl);
-  const photo = cfg.coverPhoto && cfg.coverPhoto !== DEFAULT_PHOTO
-    ? preview ?? publicPhoto(cfg.coverPhoto) : undefined;
+  const photo = custom ?? (cfg.coverPhoto && cfg.coverPhoto !== DEFAULT_PHOTO
+    ? preview ?? publicPhoto(cfg.coverPhoto) : undefined);
   const file = photo ? new URL(photo).pathname.slice(mediaPath.length) : '';
   const local = previewFile.test(file);
   const image = local ? site+'/preview/'+file : photo || site+'/'+art+'.jpg';
   const dimensions = !photo ? {width,height} :
-    preview && cfg.shareSquare ? {width:600,height:600} : {};
+    custom || (preview && cfg.shareSquare) ? {width:600,height:600} : {};
   return {
     title, description,
     openGraph: {
