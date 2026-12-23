@@ -224,7 +224,12 @@ export default function InvitationTemplate({
     : '';
 
   return (
-    <div className={`flowers-${config.theme} prabu-royal joglo shared flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'}`}>
+    <div className={`flowers-${config.theme} prabu-royal joglo shared relative flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'}`}>
+      {isOpened && (
+        <div aria-hidden="true" className={`petal-layer ${preview ? 'absolute' : 'fixed'} inset-0 mx-auto max-w-md z-30 pointer-events-none`}>
+          <AdatMotion theme={config.theme} mode="petals" />
+        </div>
+      )}
       {!preview && config.musicMode === 'custom' && config.musicUrl && (
         <audio ref={audioRef} src={config.musicUrl} loop />
       )}
@@ -297,7 +302,8 @@ export default function InvitationTemplate({
         {!preview?.skipGate && <InvitationGate/>}
         <section className="garden-entry">
           {photoTheme && <Image alt="" unoptimized fill src={config.coverPhoto || DEFAULT_PHOTO} className="entry-photo" />}
-          <RoyalAtmosphere/><AdatMotion theme={config.theme}/>
+          <RoyalAtmosphere/>
+          {config.theme === 'musi' && <AdatMotion theme={config.theme} mode="birds"/>}
           <div><p>Hari Pernikahan</p><h2 className={config.font}>{coupleShort}</h2><span>{formattedDate}</span></div>
         </section>
         <div hidden={!config.coverPhoto || config.coverPhoto === DEFAULT_PHOTO} className="portrait relative min-h-96 flex flex-col justify-end p-8 text-center text-white">

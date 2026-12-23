@@ -20,7 +20,8 @@
  left:auto;right:-3%;scale:-1 1;transform-origin:50% 98%;bottom:calc(var(--base) + 6%);width:15%
 }
 .joglo :is(.pengantin,.janji)::before,.joglo :is(.pengantin,.janji)::after {bottom:0;width:12%}
-.flowers-sunda .royal-air::after,.flowers-gold .flora-frame::after {top:-1%;bottom:auto;scale:-1 -1;transform-origin:center}
+.flowers-sunda .royal-air::after {top:auto;bottom:41%;right:-2%;width:18%;scale:-1 1;transform-origin:50% 98%}
+.flowers-gold .flora-frame::after {top:-1%;bottom:auto;scale:-1 -1;transform-origin:center}
 .flowers-musi .royal-air::after {bottom:26%;width:19%}
 .flowers-sage .flora-frame::after {display:none}
 .portrait .flora-frame {--base:28%}

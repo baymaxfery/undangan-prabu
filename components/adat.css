@@ -31,9 +31,18 @@
 @keyframes adat-fall{
  0%{translate:0 0;rotate:0deg;opacity:0}
  12%,76%{opacity:.82}
- 35%{translate:24px 38svh;rotate:165deg}
- 68%{translate:-15px 75svh;rotate:285deg}
- 100%{translate:35px 115svh;rotate:440deg;opacity:0}
+ 35%{translate:24px calc(38 * var(--fall-unit,1svh));rotate:165deg}
+ 68%{translate:-15px calc(75 * var(--fall-unit,1svh));rotate:285deg}
+ 100%{translate:35px calc(115 * var(--fall-unit,1svh));rotate:440deg;opacity:0}
 }
 @keyframes adat-shine{to{border-color:#ffe3aeaa;background:#ffdeb421}}
 @keyframes adat-bloom{from{opacity:.2;scale:.9;translate:0 24px}}
+
+/* Keep the petals inside the invitation column, above chapters and below controls. */
+.petal-layer > .adat-motion {opacity:.68;container-type:size}
+@supports (height:1cqh) {
+ .petal-layer .adat-motion > span {--fall-unit:1cqh}
+}
+@media (prefers-reduced-motion:reduce) {
+ .petal-layer {display:none}
+}
