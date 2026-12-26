@@ -1,0 +1,98 @@
+.shared.flowers-palembang {
+ --deep:#49091b;--ink:#66152c;--metal:#ebc787;
+ --scene:url(/palembang/pasangan.jpg);--fabric:url(/palembang/songket.webp);
+ --limas:url(/palembang/limas.webp);
+ --silk:linear-gradient(#49051adc,#350516ec),var(--fabric) center/cover;
+ background:var(--silk);
+}
+.flowers-palembang.shared.joglo.prabu-royal .cover-panel {
+ background:#fff8ec;justify-content:center;gap:0;padding:19% 10% 27%;color:#ffebbc
+}
+.flowers-palembang.shared.joglo .cover-panel::before {display:none}
+.songket-face,.songket-gate {background:var(--fabric) center/100% 100% no-repeat;pointer-events:none}
+.songket-face {position:absolute;inset:0}
+.songket-gate {position:fixed;inset:0;max-width:28rem;margin:auto;z-index:49;
+ animation:songket-clear 4s forwards}
+.songket-gate canvas {width:100%;height:100%;display:block}
+@keyframes songket-clear {0%,98%{visibility:visible}100%{visibility:hidden}}
+.flowers-palembang.shared.joglo .cover-panel>div.relative {
+ color:#ffedc5;text-shadow:0 2px 6px #310012;background:linear-gradient(120deg,#590420f7,#390514f7);
+ border:4px double var(--metal);padding:24px 12px 0;margin:0;border-bottom:0;
+ border-radius:50% 50% 0 0/62px 62px 0 0
+}
+.flowers-palembang.shared.joglo .cover-panel>div.relative:last-child {
+ border:4px double var(--metal);border-top:0;border-radius:0 0 22px 22px;
+ padding:18px 16px;margin:0;box-shadow:none
+}
+.flowers-palembang.shared.joglo .cover-panel .backdrop-blur-md {padding:0;margin-bottom:14px}
+.flowers-palembang.shared.joglo.prabu-royal .cover-panel h1 {
+ color:#ffe0a1;font-size:clamp(34px,11vw,49px);margin:7px auto;line-height:1.32
+}
+.flowers-palembang .cover-date {font-size:16px;margin:0}
+.flowers-palembang.shared.joglo .cover-panel button {
+ background:linear-gradient(106deg,#bf803e,#ffecb2,#dda052);color:#49091b;border:1px solid #ffeab0;
+ font-size:11px;letter-spacing:.13em
+}
+.flowers-palembang .cover-panel>.relative.mt-12::before {
+ content:"✦";display:block;color:var(--metal);margin-bottom:8px;font-size:21px
+}
+.flowers-palembang.shared .adat-motion>span {background:linear-gradient(120deg,#dd6a6c,#780323);border-radius:80% 40% 85% 12%}
+.flowers-palembang.shared .adat-motion>span:nth-child(odd){background:linear-gradient(120deg,#fff,#ffdfba)}
+.flowers-palembang.shared.joglo .garden-entry {padding:97% 6% 42px;background:var(--deep)}
+.flowers-palembang.shared.joglo .garden-entry::before {display:none}
+.limas-portrait {position:absolute;inset:0 0 auto;aspect-ratio:1;background:var(--scene) center/cover;
+ mask-image:linear-gradient(black 72%,transparent)}
+.flowers-palembang .garden-entry h2 {color:#ffe6b4}
+.flowers-palembang.shared .royal-inside {background:#fff9f0}
+.flowers-palembang.shared.joglo .pengantin {background:#fff9f0;padding:92px 8% 64px;outline-color:#d8af74}
+.flowers-palembang.shared.joglo .pengantin::before,.flowers-palembang.shared.joglo .pengantin::after {
+ width:47%;top:0;bottom:auto;aspect-ratio:1;background:var(--limas) left bottom/205% auto;
+ mix-blend-mode:multiply;transform-origin:top center
+}
+.flowers-palembang.shared.joglo .pengantin::before {scale:-1 1}
+.flowers-palembang.shared.joglo .pengantin::after {scale:1}
+.flowers-palembang .pengantin>div {position:relative}
+.flowers-palembang .pengantin>div::after,.flowers-palembang .rsvp-card::before,.flowers-palembang .pamit::before {
+ content:"";display:block;width:89%;margin:3px auto;aspect-ratio:2.62;
+ background:var(--limas) 99% 82%/200% auto no-repeat;mix-blend-mode:multiply
+}
+.flowers-palembang .pengantin>div::after {margin:12px auto -14px}
+.flowers-palembang.shared .initial {background:var(--silk);color:#ffdf99}
+.flowers-palembang.shared.joglo :is(.kisah,.pengantin) h3 {color:var(--ink)}
+.flowers-palembang.shared.joglo :is(.janji,.kenangan) {background:var(--silk);border-color:var(--metal)}
+.flowers-palembang.shared .agenda {background:#fff8e9}
+.flowers-palembang.shared.joglo .kisah {background:#fff9f0;position:relative}
+.flowers-palembang .kisah::before {content:"";position:absolute;left:6%;top:22%;bottom:10%;width:2px;background:#be853e;transform:scaleY(var(--thread,1));transform-origin:top}
+.flowers-palembang.shared.joglo .pamit {background:linear-gradient(#fff9f0,#ffdfac);color:var(--ink);padding:0 6% 32px;overflow:hidden}
+.flowers-palembang .pamit::before {width:100%}
+.flowers-palembang .pamit small::before {
+ content:"";display:block;aspect-ratio:1.58;background:var(--limas) center top/130% auto;mix-blend-mode:multiply;margin:8px auto 18px
+}
+.flowers-palembang .pamit h3 {margin:12px auto 22px}
+.flowers-palembang .gift-card::before {content:"✉";display:block;font:42px serif;color:#a7652c}
+.flowers-palembang.shared.joglo :is(.pengantin>div,.agenda,.kisah article,.pamit h3,.pengantin img,.janji blockquote) {animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .flowers-palembang .pengantin::before,.flowers-palembang .pengantin::after,.flowers-palembang .pengantin>div::after,.flowers-palembang .rsvp-card::before,.flowers-palembang .pamit::before {
+  animation:limas-breeze 6s ease-in-out infinite alternate
+ }
+ .flowers-palembang .pengantin::after {animation-delay:-4s}
+ .songket-face::after {content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#ffea973b 50%,transparent 62%) 100% 0/300% 100%;animation:limas-glint 7s ease-in-out infinite}
+}
+@keyframes limas-breeze {from{rotate:-2deg}to{rotate:2deg;translate:0 4px}}
+@keyframes limas-glint {0%,22%{background-position:100% 0}72%,100%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.songket-gate{display:none}}
+.flowers-palembang.shared.joglo .pengantin::before,.flowers-palembang.shared.joglo .pengantin::after {
+ filter:none;mask-image:radial-gradient(ellipse at top right,#000 60%,transparent 100%)
+}
+.flowers-palembang.shared .pengantin>div::after,.flowers-palembang .pamit::before,
+.flowers-palembang .pamit small::before,.flowers-palembang .rsvp-card::before {
+ mask-image:linear-gradient(transparent,#000 13% 84%,transparent),linear-gradient(90deg,transparent,#000 5% 95%,transparent);mask-composite:intersect
+}
+.flowers-palembang.shared.joglo .invitation-body .rounded-2xl,
+.flowers-palembang.shared.joglo .garden-entry h2 {animation:none}
+.flowers-palembang .cover-panel.exiting>div.relative {transition:opacity .28s,translate .28s;opacity:0;translate:0 -10px}
+@media(prefers-reduced-motion:no-preference){
+ .flowers-palembang .gift-card::before {animation:open-gift 2.6s ease-in-out infinite alternate}
+ .flowers-palembang .pengantin>div:first-of-type::after {animation-delay:-3s}
+}
+@keyframes open-gift {to{translate:0 -5px;rotate:5deg}}

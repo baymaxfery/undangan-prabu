@@ -473,12 +473,12 @@ function Studio() {
           <div className="fields space-y-5">
           {activeTab==='design' && <div className='space-y-5'>
                 <div>
-                  <div className="chooser">{[...keys].sort((a,b)=>Number(['kai','prabumulih','batak','sunda','royal','joglo','musi'].includes(b))-Number(['kai','prabumulih','batak','sunda','royal','joglo','musi'].includes(a))).map(key=>(
+                  <div className="chooser">{[...keys].sort((a,b)=>Number(['palembang','kai','prabumulih','batak','sunda','royal','joglo','musi'].includes(b))-Number(['palembang','kai','prabumulih','batak','sunda','royal','joglo','musi'].includes(a))).map(key=>(
                     <button key={key} aria-pressed={config.theme===key} onClick={()=>{updateField('theme',key);setShowCoverPreview(true)}}>
                       <span style={{backgroundColor:THEMES[key].bg,color:THEMES[key].text}}>
-                        {key==='kai'||key==='prabumulih'||key==='kemuning'||key==='batak'||key==='sunda'||key==='royal'||key==='joglo'||key==='musi'? <Image src={key==='kai'?'/kai/peron.jpg':key==='prabumulih'?'/prabumulih/fajar.jpg':key==='kemuning'?'/kemuning/cover.jpg':key==='batak'||key==='sunda'?'/'+key+'.jpg':key==='musi'?'/musi.jpg':key==='royal'?'/pendopo.webp':'/joglo.webp'} alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
+                        {key==='palembang'||key==='kai'||key==='prabumulih'||key==='kemuning'||key==='batak'||key==='sunda'||key==='royal'||key==='joglo'||key==='musi'? <Image src={key==='palembang'?'/palembang/pasangan.jpg':key==='kai'?'/kai/peron.jpg':key==='prabumulih'?'/prabumulih/fajar.jpg':key==='kemuning'?'/kemuning/cover.jpg':key==='batak'||key==='sunda'?'/'+key+'.jpg':key==='musi'?'/musi.jpg':key==='royal'?'/pendopo.webp':'/joglo.webp'} alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
                       </span>
-                      {({kai:'Satu Tujuan',prabumulih:'Puspa Prabumulih',kemuning:'Kemuning',batak:'Ulos Toba',sunda:'Sekar Sunda',royal:'Royal Javanese',sage:'Minimalist Sage',gold:'Classic Gold',rose:'Romantic Rose',dark:'Luxury Dark',garden:'Garden',joglo:'Taman Joglo',musi:'Senja Musi'})[key]}
+                      {({palembang:'Royal Palembang',kai:'Satu Tujuan',prabumulih:'Puspa Prabumulih',kemuning:'Kemuning',batak:'Ulos Toba',sunda:'Sekar Sunda',royal:'Royal Javanese',sage:'Minimalist Sage',gold:'Classic Gold',rose:'Romantic Rose',dark:'Luxury Dark',garden:'Garden',joglo:'Taman Joglo',musi:'Senja Musi'})[key]}
                     </button>))}
                   </div>
                 </div>

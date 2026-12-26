@@ -10,6 +10,9 @@ import './kemuning.css';
 import './flora.css';
 import './prabumulih.css';
 import './kai.css';
+import './palembang.css';
+import dynamic from 'next/dynamic';
+const PalembangMotion = dynamic(()=>import('./PalembangMotion'),{ssr:false});
 import AdatMotion from './AdatMotion';
 import InvitationGate from './InvitationGate';
 import { DEFAULT_PHOTO } from '@/lib/sample';
@@ -64,6 +67,7 @@ interface RsvpItem {
 }
 
 export const THEMES = {
+  palembang: {bg:'#fff8eb',text:'#541326',card:'#fffaf1',border:'#c19a57',accent:'#74132d'},
   kai: {bg:'#fff5e8',text:'#122844',card:'#fffaf2',border:'#d5a568',accent:'#163658'},
   prabumulih: {bg:'#fcf2de',text:'#103b3e',card:'#fff9ec',border:'#c59a50',accent:'#095353'},
   kemuning: {bg:'#faf2e3',text:'#183c33',card:'#fffaf0',border:'#c5a16a',accent:'#174737'},
@@ -94,6 +98,7 @@ export default function InvitationTemplate({
 }) {
   const [opened, setIsOpened] = useState(false);
   const isOpened = preview?.opened ?? opened;
+  const songket=config.theme==='palembang';
   const photoTheme = ['garden','dark','rose','gold','sage'].includes(config.theme);
   const [isPlaying, setIsPlaying] = useState(false);
   const [ticket,setTicket]=useState('');
@@ -183,12 +188,15 @@ export default function InvitationTemplate({
     }
   }
 
-  function handleOpenInvitation() {
-    if (preview) return preview.open();
-    setIsOpened(true);
-    if (showMusic && !isPlaying) {
-      startMusic();
-    }
+  function handleOpenInvitation(event: React.MouseEvent<HTMLButtonElement>) {
+    const open = () => preview ? preview.open() : setIsOpened(true);
+    const panel = event.currentTarget.closest('.cover-panel');
+    if (songket && panel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if(panel.classList.contains('exiting'))return;
+      panel.classList.add('exiting');
+      window.setTimeout(()=>{if(panel.isConnected)open()},290);
+    } else open();
+    if (!preview && showMusic && !isPlaying) startMusic();
   }
 
   async function handleRsvpSubmit(e: React.FormEvent) {
@@ -253,6 +261,7 @@ export default function InvitationTemplate({
                 className="absolute inset-0 w-full h-full object-cover brightness-50"
               />}
               <RoyalAtmosphere /><AdatMotion theme={config.theme} />
+              {songket && <div className="songket-face" aria-hidden="true"/>}
               <div className="relative z-10 mt-12 w-full">
                 <p className="text-xs uppercase tracking-[0.25em] opacity-85 mb-2">
                   Undangan Pernikahan
@@ -306,8 +315,12 @@ export default function InvitationTemplate({
         )}
 
         {isOpened && <div className="invitation-body">
-        {!preview?.skipGate && <InvitationGate/>}
+        {songket ? <>
+          {!preview?.skipGate && <div className="songket-gate" aria-hidden="true"><canvas/></div>}
+          <PalembangMotion/>
+        </> : !preview?.skipGate && <InvitationGate/>}
         <section className="garden-entry">
+          {songket && <span aria-hidden="true" className="limas-portrait"/>}
           {photoTheme && <Image alt="" unoptimized fill src={config.coverPhoto || DEFAULT_PHOTO} className="entry-photo" />}
           <RoyalAtmosphere/>
           {config.theme === 'musi' && <AdatMotion theme={config.theme} mode="birds"/>}
