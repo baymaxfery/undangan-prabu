@@ -81,7 +81,7 @@ export async function POST(req: Request) {
 
     if (error) {
       return NextResponse.json(
-        { error: `Supabase Error: ${error.message}` },
+        { error: error.code === "23505" ? "Link undangan sudah dipakai." : "Gagal menyimpan undangan." },
         { status: 400 },
       );
     }

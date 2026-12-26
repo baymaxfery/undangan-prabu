@@ -15,8 +15,7 @@ type Props = {
 };
 
 const loadInvitation = cache(async (slug: string) => {
-  const { data, error } = await getSupabase().from('invitations')
-    .select('id,status,config').eq('slug', slug).maybeSingle();
+  const { data, error } = await getSupabase().rpc('read_public_invitation', { p_slug: slug });
   if (error) throw new Error('Undangan gagal dimuat');
   return data;
 });
@@ -62,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PublicInvitationPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const { to } = await searchParams;
-  const supabase = getSupabase();
+
 
   const invitation = await loadInvitation(slug);
 
@@ -70,29 +69,12 @@ export default async function PublicInvitationPage({ params, searchParams }: Pro
     notFound();
   }
 
-  if (invitation.status !== 'active') {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-slate-50">
-        <h1 className="text-xl font-bold text-slate-800">Undangan Belum Aktif</h1>
-        <p className="text-sm text-slate-500 mt-2">
-          Undangan ini sedang menunggu penyelesaian pembayaran oleh pembuatnya.
-        </p>
-      </div>
-    );
-  }
-
-  const { data: rsvps } = await supabase
-    .from('rsvps')
-    .select('*')
-    .eq('invitation_id', invitation.id)
-    .order('created_at', { ascending: false });
-
   return (
     <InvitationTemplate
       invitationId={invitation.id}
       config={invitation.config}
       guestName={to || 'Bapak/Ibu/Saudara/i'}
-      initialRsvps={rsvps || []}
+      initialRsvps={[]}
     />
   );
 }

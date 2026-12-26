@@ -215,16 +215,10 @@ export default function InvitationTemplate({
 
     const { data, error } = ticket ? await supabase.rpc('reply_to_guest',{
       p_guest:ticket,p_invitation:invitationId,p_attendance:attendance,p_message:message.trim()
-    }).single<RsvpItem>() : await supabase
-      .from('rsvps')
-      .insert({
-        invitation_id: invitationId,
-        guest_name: rsvpName.trim(),
-        attendance,
-        message: message.trim(),
-      })
-      .select()
-      .single();
+    }).single<RsvpItem>() : await supabase.rpc('submit_public_rsvp', {
+      p_invitation: invitationId, p_name: rsvpName.trim(),
+      p_attendance: attendance, p_message: message.trim()
+    }).single<RsvpItem>();
 
     setSending(false);
     if (!error && data) {
@@ -357,6 +351,7 @@ export default function InvitationTemplate({
                 RSVP & Ucapan Doa
               </p>
               <p role="status">{notice || (ticket?'Kirim lagi untuk memperbarui jawaban Anda.':'')}</p>
+              <p className="text-sm mb-3">Jawaban Anda hanya dibagikan kepada pemilik undangan.</p>
               <form onSubmit={handleRsvpSubmit} className="space-y-2.5">
                 <input
                   type="text"
