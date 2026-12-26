@@ -11,6 +11,7 @@ import './flora.css';
 import './prabumulih.css';
 import './kai.css';
 import './palembang.css';
+import {textile,textileColors} from '@/lib/royal';
 import dynamic from 'next/dynamic';
 const PalembangMotion = dynamic(()=>import('./PalembangMotion'),{ssr:false});
 import AdatMotion from './AdatMotion';
@@ -34,6 +35,7 @@ export interface InvitationConfig {
   resepsiLocation: string;
   quote: string;
   coverPhoto: string;
+  useIllustration?:boolean;
   groomPhoto?: string;
   bridePhoto?: string;
   sharePhotoUrl?: string;
@@ -67,7 +69,7 @@ interface RsvpItem {
 }
 
 export const THEMES = {
-  palembang: {bg:'#fff8eb',text:'#541326',card:'#fffaf1',border:'#c19a57',accent:'#74132d'},
+  ...textileColors,
   kai: {bg:'#fff5e8',text:'#122844',card:'#fffaf2',border:'#d5a568',accent:'#163658'},
   prabumulih: {bg:'#fcf2de',text:'#103b3e',card:'#fff9ec',border:'#c59a50',accent:'#095353'},
   kemuning: {bg:'#faf2e3',text:'#183c33',card:'#fffaf0',border:'#c5a16a',accent:'#174737'},
@@ -98,7 +100,13 @@ export default function InvitationTemplate({
 }) {
   const [opened, setIsOpened] = useState(false);
   const isOpened = preview?.opened ?? opened;
-  const songket=config.theme==='palembang';
+  const songket=textile(config.theme);
+  const usePhoto=songket && !config.useIllustration && config.coverPhoto && config.coverPhoto!==DEFAULT_PHOTO;
+  const textileStyle=songket ? {
+    '--fabric':'url('+songket.fabric+')','--scene':'url('+songket.art+')',
+    '--deep':songket.deep,'--ink':songket.ink,
+    '--house':songket.house?'url('+songket.house+')':'none','--bouquet':'url(/flora/'+songket.flower+'.svg)'
+  } as React.CSSProperties:undefined;
   const photoTheme = ['garden','dark','rose','gold','sage'].includes(config.theme);
   const [isPlaying, setIsPlaying] = useState(false);
   const [ticket,setTicket]=useState('');
@@ -236,7 +244,7 @@ export default function InvitationTemplate({
     : '';
 
   return (
-    <div className={`flowers-${config.theme} prabu-royal joglo shared relative flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'}`}>
+    <div style={textileStyle} className={`flowers-${config.theme} ${songket?"royal-cloth":""} prabu-royal joglo shared relative flex justify-center [overflow-wrap:anywhere] ${preview ? 'h-full' : 'min-h-dvh'}`}>
       {isOpened && (
         <div aria-hidden="true" className={`petal-layer ${preview ? 'absolute' : 'fixed'} inset-0 mx-auto max-w-md z-30 pointer-events-none`}>
           <AdatMotion theme={config.theme} mode="petals" />
@@ -317,22 +325,24 @@ export default function InvitationTemplate({
         {isOpened && <div className="invitation-body">
         {songket ? <>
           {!preview?.skipGate && <div className="songket-gate" aria-hidden="true"><canvas/></div>}
-          <PalembangMotion/>
+          <PalembangMotion key={config.theme} fabric={songket.fabric}/>
         </> : !preview?.skipGate && <InvitationGate/>}
         <section className="garden-entry">
-          {songket && <span aria-hidden="true" className="limas-portrait"/>}
+          {songket && <span className="limas-portrait">
+            {usePhoto && <Image src={config.coverPhoto} unoptimized fill loading="eager" alt={coupleShort} className="object-cover object-center"/>}
+          </span>}
           {photoTheme && <Image alt="" unoptimized fill src={config.coverPhoto || DEFAULT_PHOTO} className="entry-photo" />}
           <RoyalAtmosphere/>
           {config.theme === 'musi' && <AdatMotion theme={config.theme} mode="birds"/>}
           <div><p>{config.theme==='kai'?'Dua hati · Satu tujuan':'Hari Pernikahan'}</p><h2 className={config.font}>{coupleShort}</h2><span>{formattedDate}</span></div>
         </section>
-        <div hidden={!config.coverPhoto || config.coverPhoto === DEFAULT_PHOTO} className="portrait relative min-h-96 flex flex-col justify-end p-8 text-center text-white">
+        {!songket && <div hidden={ !config.coverPhoto || config.coverPhoto === DEFAULT_PHOTO} className="portrait relative min-h-96 flex flex-col justify-end p-8 text-center text-white">
           <Image unoptimized width={800} height={1000}
             src={config.coverPhoto || DEFAULT_PHOTO}
             alt="Mempelai"
             className="absolute inset-0 w-full h-full object-cover"
           />
-        </div>
+        </div>}
 
         {/* Isi Undangan */}
         <div className="royal-inside text-center">

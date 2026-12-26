@@ -1,3 +1,4 @@
+import {textile} from './royal';
 export const previewFile = /^cover-\d{10,16}-[a-z0-9]{1,32}\.jpg$/i;
 export const mediaPath = '/storage/v1/object/public/media/';
 
@@ -20,8 +21,10 @@ export function chatText(cfg: InvitationConfig){
 }
 
 export function chatArt(theme:string){
+  const cloth=textile(theme);
+  if(cloth)return [cloth.art.slice(1,-4),theme==='palembang'?1024:768,theme==='palembang'?1024:768] as const;
   const artwork: Record<string,[string,number,number]> = {
-    palembang:['palembang/pasangan',1024,1024],
+
     kai:['kai/peron',1024,1024],
     prabumulih:['prabumulih/fajar',1024,1024],
     kemuning:['kemuning/cover',627,627],

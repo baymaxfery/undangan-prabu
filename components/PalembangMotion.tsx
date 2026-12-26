@@ -7,7 +7,7 @@ import {songket} from './songket';
 
 gsap.registerPlugin(useGSAP,ScrollTrigger);
 
-export default function PalembangMotion(){
+export default function PalembangMotion({fabric}:{fabric:string}){
   const marker=useRef<HTMLSpanElement>(null);
   useGSAP(()=>{
     const root=marker.current?.parentElement;
@@ -23,7 +23,7 @@ export default function PalembangMotion(){
       const state={lift:0};
       const tl=gsap.timeline();
       if(gate && canvas && getComputedStyle(gate).visibility!=='hidden'){
-        image.src='/palembang/songket.webp';
+        image.src=fabric;
         const width=Math.min(800,Math.round(gate.clientWidth*devicePixelRatio));
         canvas.width=width;
         canvas.height=Math.min(1600,Math.round(gate.clientHeight*devicePixelRatio));

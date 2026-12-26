@@ -1,5 +1,6 @@
 'use client';
 
+import {textile} from '@/lib/royal';
 import ChatCard from '@/components/ChatCard';
 import { sharePhoto } from '@/lib/sharePhoto';
 import Image from 'next/image';
@@ -271,6 +272,7 @@ function Studio() {
         changePortrait(crop.portrait,file,url);
       }else if(crop.index===undefined){
         if(photoFile) URL.revokeObjectURL(photoPreview);
+        if(textile(config.theme))setConfig(prev=>({...prev,useIllustration:false}));
         setPhotoFile(file);
         setPhotoPreview(url);
       }else{
@@ -473,13 +475,20 @@ function Studio() {
           <div className="fields space-y-5">
           {activeTab==='design' && <div className='space-y-5'>
                 <div>
-                  <div className="chooser">{[...keys].sort((a,b)=>Number(['palembang','kai','prabumulih','batak','sunda','royal','joglo','musi'].includes(b))-Number(['palembang','kai','prabumulih','batak','sunda','royal','joglo','musi'].includes(a))).map(key=>(
+                  <div className="chooser">{keys.map(key=>{
+                    const royal= textile(key);
+                    const otherArt:Partial<Record<InvitationConfig['theme'],string>>={
+                      kai:'/kai/peron.jpg',prabumulih:'/prabumulih/fajar.jpg',kemuning:'/kemuning/cover.jpg',
+                      batak:'/batak.jpg',sunda:'/sunda.jpg',musi:'/musi.jpg',royal:'/pendopo.webp',joglo:'/joglo.webp'
+                    };
+                    const art=royal?.art||otherArt[key];
+                    return (
                     <button key={key} aria-pressed={config.theme===key} onClick={()=>{updateField('theme',key);setShowCoverPreview(true)}}>
                       <span style={{backgroundColor:THEMES[key].bg,color:THEMES[key].text}}>
-                        {key==='palembang'||key==='kai'||key==='prabumulih'||key==='kemuning'||key==='batak'||key==='sunda'||key==='royal'||key==='joglo'||key==='musi'? <Image src={key==='palembang'?'/palembang/pasangan.jpg':key==='kai'?'/kai/peron.jpg':key==='prabumulih'?'/prabumulih/fajar.jpg':key==='kemuning'?'/kemuning/cover.jpg':key==='batak'||key==='sunda'?'/'+key+'.jpg':key==='musi'?'/musi.jpg':key==='royal'?'/pendopo.webp':'/joglo.webp'} alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
+                        {art? <Image src={art} alt="" fill unoptimized className="object-cover"/>:<i style={{borderColor:THEMES[key].accent}}>A &amp; S</i>}
                       </span>
-                      {({palembang:'Royal Palembang',kai:'Satu Tujuan',prabumulih:'Puspa Prabumulih',kemuning:'Kemuning',batak:'Ulos Toba',sunda:'Sekar Sunda',royal:'Royal Javanese',sage:'Minimalist Sage',gold:'Classic Gold',rose:'Romantic Rose',dark:'Luxury Dark',garden:'Garden',joglo:'Taman Joglo',musi:'Senja Musi'})[key]}
-                    </button>))}
+                      {royal?.name || ({kai:'Satu Tujuan',prabumulih:'Puspa Prabumulih',kemuning:'Kemuning',batak:'Ulos Toba',sunda:'Sekar Sunda',royal:'Royal Javanese',sage:'Minimalist Sage',gold:'Classic Gold',rose:'Romantic Rose',dark:'Luxury Dark',garden:'Garden',joglo:'Taman Joglo',musi:'Senja Musi'} as Partial<Record<InvitationConfig['theme'],string>>)[key]}
+                    </button>);})}
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -510,7 +519,7 @@ function Studio() {
           {activeTab==='photos' && <div className='space-y-5'>
                 <div>
                   <label className="text-xs font-semibold text-slate-500">Foto sampul</label>
-                  <p className="text-xs mt-1">Foto bersama tampil setelah undangan dibuka. Tambahkan potret pribadi untuk masing-masing mempelai jika diinginkan.</p>
+                  <p className="text-xs mt-1">{textile(config.theme)?'Unggah foto atau ilustrasi pasangan untuk mengganti gambar utama setelah tirai terangkat.':'Foto bersama tampil setelah undangan dibuka. Tambahkan potret pribadi untuk masing-masing mempelai jika diinginkan.'}</p>
                   <input
                     type="file"
                     accept="image/*"
@@ -520,6 +529,16 @@ function Studio() {
                   />
                 </div>
 
+                {textile(config.theme) && photoPreview && photoPreview!==DEFAULT_PHOTO &&
+                  <fieldset className="space-y-2 rounded-xl border p-3 text-sm">
+                    <legend>Gambar setelah tirai terbuka</legend>
+                    {[false,true].map(use=><label key={String(use)} className="flex items-center gap-2">
+                      <input type="radio" name="royalImage" checked={!!config.useIllustration===use}
+                        onChange={()=>updateField('useIllustration',use)}/>
+                      {use?'Ilustrasi bawaan tema':'Foto atau ilustrasi unggahan'}
+                    </label>)}
+                    <p className="text-xs">Foto tetap tersimpan. Atur thumbnail WhatsApp secara terpisah di bawah.</p>
+                  </fieldset>}
                 {(['groomPhoto','bridePhoto'] as const).map(field=>
                   <div key={field}>
                     <label className="block text-sm">Foto mempelai {field==='groomPhoto'?'pria':'wanita'}

@@ -1,5 +1,6 @@
 'use client';
 
+import {textileIds,textiles} from '@/lib/royal';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import InvitationTemplate, { THEMES, type InvitationConfig } from '@/components/InvitationTemplate';
@@ -10,7 +11,7 @@ import './home.css';
 
 type Theme = InvitationConfig['theme'];
 const collection: {id:Theme; name:string; art:string; group:string}[] = [
-  {id:'palembang',name:'Royal Palembang',art:'/palembang/pasangan.jpg',group:'Tradisional'},
+  ...textileIds.map(id=>({id,name:textiles[id].name,art:textiles[id].art,group:'Tradisional'})),
   {id:'kai',name:'Satu Tujuan',art:'/kai/peron.jpg',group:'Profesi'},
   {id:'prabumulih',name:'Puspa Prabumulih',art:'/prabumulih/fajar.jpg',group:'Tradisional'},
   {id:'kemuning',name:'Kemuning',art:'/kemuning/cover.jpg',group:'Natural'},
